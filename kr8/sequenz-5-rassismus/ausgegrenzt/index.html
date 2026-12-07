@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ausgegrenzt – Religion 8 · Stunde 2</title>
+<link rel="stylesheet" href="../../../assets/kr.css">
+<style>
+:root{--navy:#14213D;--navy2:#2B3A5C;--text:#1F2937;--grey:#6B7280;--light:#F4F6F8;--line:#C9CED6;--green:#3E8E5E;--lgreen:#E3F1E8;--yellow:#F2B134;--lyellow:#FFF4DB;--lblue:#DCEBF5;--orange:#C2410C;--red:#B91C1C;--lred:#FDE8E8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--light);color:var(--text);font:18px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:14px 20px 0;position:sticky;top:0;z-index:5}
+.hrow{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto}
+.logo{width:42px;height:42px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-weight:800;color:var(--navy);flex:none;user-select:none;cursor:default}
+.ht{flex:1;min-width:0}.ht small{display:block;color:var(--yellow);font-weight:700;font-size:13px;letter-spacing:.3px}
+.ht b{font-size:19px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{font-size:14px;color:#C7D2E3;text-align:right}
+.steps{display:flex;gap:6px;max-width:900px;margin:12px auto 0;padding-bottom:12px;overflow-x:auto}
+.dot{flex:1;min-width:26px;height:8px;border-radius:4px;background:#3A4A6E}
+.dot.cur{background:var(--yellow)}.dot.done{background:var(--green)}
+main{max-width:900px;margin:0 auto;padding:22px 16px 120px}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 2px 10px rgba(20,33,61,.07);margin-bottom:16px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:21px;margin:18px 0 8px}
+.kicker{color:var(--green);font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.5px}
+.lead{color:var(--grey);margin:0 0 14px}
+.btn{appearance:none;border:0;border-radius:14px;padding:14px 22px;font:inherit;font-weight:700;cursor:pointer;background:var(--navy);color:#fff;min-height:52px}
+.btn.alt{background:var(--light);color:var(--text);border:2px solid var(--line)}
+.btn.green{background:var(--green)}.btn:disabled{opacity:.45}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
+.nav .in{max-width:900px;margin:0 auto;display:flex;gap:12px;justify-content:space-between;align-items:center}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:#fff;font:inherit;cursor:pointer;color:var(--text)}
+.opt.sel{border-color:var(--navy);background:var(--lblue)}
+.opt.ok{border-color:var(--green);background:var(--lgreen)}.opt.no{border-color:var(--red);background:var(--lred)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600;display:none}
+.fb.show{display:block}.fb.ok{background:var(--lgreen);color:#1d5e3a}.fb.no{background:var(--lred);color:var(--red)}.fb.info{background:var(--lyellow)}
+textarea,input[type=text]{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--text)}
+textarea{min-height:96px;resize:vertical}textarea:focus,input:focus{outline:none;border-color:var(--navy)}
+.count{font-size:13px;color:var(--grey);text-align:right;margin-top:4px}
+.sortitem{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:#fff}
+.sortitem .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:2px solid var(--line);background:var(--light);border-radius:999px;padding:8px 14px;font:inherit;font-size:16px;cursor:pointer;color:var(--text)}
+.chip.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+.sortitem.ok{border-color:var(--green);background:var(--lgreen)}.sortitem.no{border-color:var(--red);background:var(--lred)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.person{background:var(--light);border-radius:16px;padding:12px;text-align:center}
+.person img{width:100%;max-width:180px;border-radius:14px}
+.person select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:2px solid var(--line);margin-top:8px;background:#fff;color:var(--text)}
+.person .rev{font-weight:700;margin-top:8px;display:none}.revealed .person .rev{display:block}
+.info p{margin:.4em 0 .8em}.info .term{background:var(--lblue);border-radius:12px;padding:10px 14px;margin:10px 0}
+.info .ex{background:var(--lyellow);border-radius:12px;padding:10px 14px;margin:10px 0}
+.info img{max-width:100%;border-radius:14px;display:block;margin:10px auto}
+.tl{border-left:4px solid var(--navy);margin:10px 0 10px 10px;padding-left:16px}
+.tl details{margin:0 0 10px;background:var(--light);border-radius:12px;padding:10px 14px}
+.tl summary{font-weight:700;cursor:pointer}
+.badge{display:inline-block;background:var(--yellow);color:var(--navy);font-weight:800;border-radius:999px;padding:4px 12px;font-size:14px}
+.word{font-size:13px;color:var(--grey)}
+.stars button{font-size:30px;background:none;border:0;cursor:pointer;color:var(--line);padding:0 2px}.stars button.on{color:var(--yellow)}
+table.r{width:100%;border-collapse:collapse;font-size:16px}table.r td,table.r th{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}table.r th{background:var(--lblue)}
+/* Lernpass */
+.pass{border:3px solid var(--navy);border-radius:20px;padding:24px;background:#fff}
+.pass h1{display:flex;align-items:center;gap:10px}
+.medal{font-size:46px}
+.prow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:8px 0;font-size:16px}
+.code{display:inline-flex;gap:3px;vertical-align:middle}.code i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.answers{font-size:15px;background:var(--light);border-radius:12px;padding:10px 14px;margin-top:12px}
+.answers p{margin:.3em 0}
+.foot{font-size:12px;color:var(--grey);margin-top:28px}
+.foot a{color:var(--grey)}
+/* Lehrer-Overlay */
+#teacher{position:fixed;inset:0;background:rgba(20,33,61,.96);color:#fff;z-index:20;overflow:auto;padding:20px;display:none;font-size:15px}
+#teacher table{border-collapse:collapse;width:100%;max-width:1000px}#teacher td,#teacher th{border:1px solid #3A4A6E;padding:6px 8px;text-align:left;vertical-align:top}
+.amp{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle}
+.g{background:#3E8E5E}.y{background:#F2B134}.r{background:#DC2626}.n{background:#9CA3AF}
+@media print{header,.nav,.noprint,#teacher{display:none!important}body{background:#fff}main{padding:0}.card{box-shadow:none;padding:0}.pass{border-width:2px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo" id="logo" aria-hidden="true">R8</div>
+    <div class="ht"><small id="kick"></small><b id="ttl"></b></div>
+    <div class="who" id="who"></div>
+  </div>
+  <div class="steps" id="steps"></div>
+</header>
+<main id="app"></main>
+<div class="nav noprint"><div class="in">
+  <button class="btn alt" id="back">Zurück</button>
+  <span class="word" id="pos"></span>
+  <button class="btn" id="next">Weiter</button>
+</div></div>
+<div id="teacher"></div>
+<script>
+const CFG = {"id":"rk8-lb5-2","kicker":"Religion 8 · Stunde 2","title":"Ausgegrenzt","stations":[{"id":"start","type":"start","kicker":"Start","title":"Willkommen!","html":"<p>Heute brauchst du die Lernseite nur am Ende der Stunde: für <b>Hilfe-Infos</b> und dein <b>Exit-Ticket</b>.</p>"},{"id":"hilfe","type":"info","kicker":"Wichtig","title":"Hier bekommst du Hilfe","lead":"Für dich oder für jemanden, der Hilfe braucht.","html":"<div class=\"term\"><b>Nummer gegen Kummer: 116 111</b><br>Kinder- und Jugendtelefon. Montag bis Samstag, 14 bis 20 Uhr. Anonym und kostenlos.<div class=\"word\">Online-Beratung (Chat und Mail): nummergegenkummer.de</div></div>\n        <div class=\"term\"><b>JUUUPORT</b><br>Hilfe bei Stress im Netz, z. B. Cybermobbing. Junge Leute beraten junge Leute.<div class=\"word\">juuuport.de</div></div>\n        <div class=\"term\"><b>In der Schule</b><br>Deine Lehrkräfte, die Vertrauenslehrkraft, die Schulsozialarbeit.</div>\n        <div class=\"ex\"><b>Bei Gefahr:</b> Polizei 110 · Notruf 112</div>","check":{"q":"Welche Nummer ist die Nummer gegen Kummer?","options":["116 111","110","112","0800 123"],"correct":0}},{"id":"quiz","type":"sort","kicker":"Wiederholung","title":"Ist das Mobbing?","lead":"Mobbing heißt: immer wieder, über lange Zeit, gezielt gegen eine Person.","cats":["Mobbing","kein Mobbing"],"items":[{"t":"Seit Wochen schreibt eine Gruppe gemeine Sprüche über Ben in den Klassenchat.","c":0},{"t":"Lea und Tom streiten sich einmal über ein Fußballspiel. Am nächsten Tag ist alles gut.","c":1},{"t":"Jeden Tag versteckt jemand Amiras Federmäppchen. Alle lachen.","c":0},{"t":"Zwei Freunde ärgern sich gegenseitig zum Spaß. Beide lachen.","c":1}],"hint":"Frage dich: Passiert es <b>immer wieder</b>? Leidet <b>eine</b> Person?"},{"id":"exit","type":"exit","kicker":"Exit-Ticket","title":"Exit-Ticket","mc":{"q":"Welche Rolle hilft dem Täter, ohne selbst etwas zu sagen?","options":["Zuschauer","Helfer","Betroffene","Lehrkraft"],"correct":0,"hint":"Wer schaut nur zu und tut nichts?"},"prompt":"Was kannst du tun, wenn jemand in deiner Klasse ausgegrenzt wird? Schreibe 1 Satz.","min":25}]};
+// ---------- Speicher ----------
+const KEY = 'rk8lp_' + CFG.id;
+let S;
+function load(){ try{ S = JSON.parse(localStorage.getItem(KEY)) }catch(e){} if(!S||!S.v) S={v:1,name:'',cur:0,st:{},started:Date.now()}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch(e){} }
+load();
+const st = id => (S.st[id] = S.st[id] || {t:0, att:[], done:false, skip:false, val:null, views:0});
+// aktive Zeit pro Station messen (nur wenn Seite sichtbar)
+let tick = Date.now();
+function account(){ const now=Date.now(); const s=CFG.stations[S.cur]; if(s && document.visibilityState==='visible'){ st(s.id).t += Math.min(now-tick, 60000); } tick=now; save(); }
+setInterval(account, 2000);
+document.addEventListener('visibilitychange', ()=>{ tick=Date.now(); });
+
+const $ = (h)=>{ const d=document.createElement('div'); d.innerHTML=h.trim(); return d.firstElementChild; };
+const esc = t => String(t??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const words = h => (h||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length;
+
+// ---------- Textqualität ----------
+function junk(t, example){
+  const s=(t||'').trim(), low=s.toLowerCase();
+  if(!s) return 'leer';
+  if(/(.)\1{4,}/.test(low)) return 'Zeichenwiederholung';
+  if(/asdf|qwer|jklö|yxcv|ölkj|fdsa|hjkl|uiop/.test(low)) return 'Tastatur-Muster';
+  const letters=low.replace(/[^a-zäöüß]/g,''); if(letters.length<4) return 'kaum Buchstaben';
+  if(!/[aeiouäöü]/.test(letters)) return 'keine Vokale';
+  if(new Set(letters).size < Math.min(6, letters.length*.4)) return 'sehr wenige verschiedene Buchstaben';
+  const w=low.split(/\s+/).filter(Boolean); if(w.length>=4 && new Set(w).size < w.length*.5) return 'Wortwiederholung';
+  if(example){ const e=example.toLowerCase().replace(/[^a-zäöüß ]/g,''); const x=low.replace(/[^a-zäöüß ]/g,''); if(x.length>10 && (e.includes(x)||x===e)) return 'Beispiel abgeschrieben'; }
+  return '';
+}
+// ---------- Bewertung (Ampel) ----------
+function rate(s){
+  const r = st(s.id); const why=[];
+  if(['start','link','reveal','raster','guess'].includes(s.type)) return {c:'n', why:''};
+  if(s.type==='info' || s.type==='group'){
+    const w = s.type==='group' ? words((s.groups.find(g=>g.id===r.val?.g)||{}).html) : words(s.html);
+    const need = Math.max(8, w/4); // ca. 4 Wörter pro Sekunde wäre Überfliegen
+    if(r.t/1000 < need*.5){ why.push('Text in '+Math.round(r.t/1000)+' s überflogen ('+w+' Wörter)'); }
+    else if(r.t/1000 < need) why.push('Text sehr schnell gelesen');
+    const chk = r.chk||{}; if(s.check||s.type==='group'){ if(!chk.done) why.push('Lesecheck nicht gelöst'); else if(chk.wrong>=2) why.push('Lesecheck: '+chk.wrong+' Fehlversuche'); if(chk.fast) why.push('Lesecheck durchprobiert'); }
+    const red = why.some(x=>/überflogen|nicht gelöst|durchprobiert/.test(x));
+    return {c: red?'r':(why.length?'y':'g'), why: why.join('; ')};
+  }
+  if(r.skip && !r.done) return {c:'r', why:'übersprungen, nicht bearbeitet'};
+  if(!r.done) return {c:'r', why:'nicht abgeschlossen'};
+  const wrong = r.att.filter(a=>!a.ok).length;
+  // schnelles Durchprobieren: >=3 Versuche, mittlerer Abstand < 4 s
+  if(r.att.length>=3){ const ts=r.att.map(a=>a.ts); let d=0; for(let i=1;i<ts.length;i++) d+=ts[i]-ts[i-1]; if(d/(ts.length-1) < 4000) why.push('schnell durchprobiert'); }
+  if(s.type==='mc' && s.options.length>=3 && wrong >= s.options.length-1) why.push('alle Antworten ausprobiert');
+  if(s.type==='sort' && wrong>=3) why.push(wrong+' Prüfversuche');
+  if(s.type==='mc' && wrong===1) why.push('1 Fehlversuch');
+  if(s.type==='mc' && wrong>=2 && !why.length) why.push(wrong+' Fehlversuche');
+  if(s.type==='sort' && wrong>=1 && wrong<3) why.push(wrong+' Fehlversuch(e)');
+  if(s.why){ const j=junk(r.whyText); if(j==='leer') why.push('Begründung fehlt'); else if(j) why.push('Begründung: '+j); }
+  if(s.type==='text' || s.type==='exit' || s.type==='pass'){
+    (r.val&&r.val.texts||[]).forEach((t,i)=>{ const f=(s.fields||[])[i]||{}; const j=junk(t, f.example); if(j) why.push('Text '+(i+1)+': '+j); else if((t||'').trim().length < (f.min||20)) why.push('Text '+(i+1)+': sehr kurz'); });
+    const sec=r.t/1000, chars=(r.val&&r.val.texts||[]).join('').length; if(chars>30 && sec < chars/6) why.push('sehr schnell geschrieben (eingefügt?)');
+  }
+  if(s.type==='exit' && r.val && r.val.mcWrong>=2) why.push('Exit-Frage: '+r.val.mcWrong+' Fehlversuche');
+  const red = why.some(x=>/durchprobiert|ausprobiert|Muster|Zeichen|Vokale|Buchstaben|abgeschrieben|leer|eingefügt|Wortwiederholung/.test(x));
+  const yellow = why.length>0;
+  return {c: red?'r':(yellow?'y':'g'), why: why.join('; ')};
+}
+
+// ---------- Rendering ----------
+const app = document.getElementById('app');
+document.getElementById('kick').textContent = CFG.kicker;
+document.getElementById('ttl').textContent = CFG.title;
+function header(){
+  document.getElementById('who').textContent = S.name ? S.name : '';
+  const sd = document.getElementById('steps'); sd.innerHTML='';
+  CFG.stations.forEach((s,i)=>{ const d=document.createElement('div'); d.className='dot'+(i===S.cur?' cur':(st(s.id).done?' done':'')); sd.appendChild(d); });
+  document.getElementById('pos').textContent = (S.cur<CFG.stations.length? 'Station '+(S.cur+1)+' von '+CFG.stations.length : '');
+  document.getElementById('back').style.visibility = S.cur>0?'visible':'hidden';
+  const nb=document.getElementById('next'); nb.style.visibility = S.cur<CFG.stations.length?'visible':'hidden';
+  nb.textContent = S.cur===CFG.stations.length-1 ? 'Lernpass abholen' : 'Weiter';
+}
+function go(i){ account(); S.cur=Math.max(0,Math.min(i,CFG.stations.length)); save(); render(); window.scrollTo(0,0); }
+document.getElementById('back').onclick=()=>go(S.cur-1);
+document.getElementById('next').onclick=()=>{
+  const s=CFG.stations[S.cur]; const r=st(s.id);
+  if(s.type==='start' && !S.name.trim()){ alert('Bitte gib zuerst deinen Namen ein.'); return; }
+  if(!r.done && !['info','link','reveal','raster','start','group'].includes(s.type)){
+    if(!confirm('Diese Aufgabe ist noch nicht fertig. Trotzdem weiter?')) return; r.skip=true;
+  }
+  if((s.type==='info'||s.type==='group') ) r.done=true;
+  go(S.cur+1);
+};
+
+function card(s){ const c=$(`<div class="card"></div>`); if(s.kicker!==false) c.appendChild($(`<div class="kicker">${esc(s.kicker||'Station '+(S.cur+1))}</div>`)); c.appendChild($(`<h1>${s.title}</h1>`)); if(s.lead) c.appendChild($(`<p class="lead">${s.lead}</p>`)); return c; }
+function fb(el, cls, t){ el.className='fb show '+cls; el.innerHTML=t; }
+
+// Mehrfachauswahl/Einfachauswahl mit Mischen nach Fehlversuch
+function mcBlock(q, rec, onOk, opts={}){
+  const box=$(`<div><p><b>${q.q}</b></p><div class="opts"></div><div class="fb"></div></div>`);
+  const holder=box.querySelector('.opts'), f=box.querySelector('.fb');
+  const multi=Array.isArray(q.correct);
+  let order = rec.order || shuffle(q.options.map((_,i)=>i)); rec.order=order;
+  let sel=new Set();
+  function draw(){
+    holder.innerHTML='';
+    order.forEach(i=>{ const b=$(`<button class="opt">${q.options[i]}</button>`); if(sel.has(i)) b.classList.add('sel');
+      if(rec.done){ const ok = multi? q.correct.includes(i) : q.correct===i; if(ok) b.classList.add('ok'); b.disabled=true; }
+      b.onclick=()=>{ if(rec.done) return; if(multi){ sel.has(i)?sel.delete(i):sel.add(i); draw(); } else { sel=new Set([i]); check(); } }; holder.appendChild(b); });
+    if(multi && !rec.done){ const c=$(`<button class="btn" style="margin-top:8px">Prüfen</button>`); c.onclick=check; holder.appendChild(c); }
+  }
+  function check(){
+    if(!sel.size) return;
+    const ok = multi ? (sel.size===q.correct.length && q.correct.every(x=>sel.has(x))) : sel.has(q.correct);
+    rec.att = rec.att||[]; rec.att.push({ok, ts:Date.now(), a:[...sel]});
+    if(ok){ rec.done=true; fb(f,'ok', q.ok||'Richtig!'); draw(); onOk&&onOk(); }
+    else { rec.wrong=(rec.wrong||0)+1; fb(f,'no', (q.hint? q.hint : 'Noch nicht. Lies noch einmal genau.')); sel=new Set(); rec.order=order=shuffle(order); draw(); }
+    save();
+  }
+  if(rec.done) fb(f,'ok', q.ok||'Richtig!');
+  draw(); return box;
+}
+
+const R = {};
+R.start = (s,c)=>{
+  c.appendChild($(`<div>${s.html||''}</div>`));
+  const i=$(`<input type="text" placeholder="Vorname und Nachname" autocomplete="off">`); i.value=S.name; i.oninput=()=>{ S.name=i.value; save(); header(); };
+  c.appendChild($(`<p><b>Wie heißt du?</b></p>`)); c.appendChild(i);
+  st(s.id).done=true;
+};
+R.info = (s,c)=>{
+  const r=st(s.id); r.views++;
+  c.appendChild($(`<div class="info">${s.html}</div>`));
+  if(s.check){ r.chk=r.chk||{att:[]}; const b=mcBlock(s.check, r.chk, ()=>{ r.chk.wrong=r.chk.att.filter(a=>!a.ok).length; const ts=r.chk.att.map(a=>a.ts); if(ts.length>=3 && (ts[ts.length-1]-ts[0])/(ts.length-1)<4000) r.chk.fast=true; save(); });
+    c.appendChild($(`<h2>Lesecheck</h2>`)); c.appendChild(b); }
+};
+R.group = (s,c)=>{
+  const r=st(s.id); r.val=r.val||{}; r.chk=r.chk||{att:[]};
+  const sel=$(`<div class="grid"></div>`);
+  s.groups.forEach(g=>{ const b=$(`<button class="opt ${r.val.g===g.id?'sel':''}"><b>${g.name}</b><br><span class="word">${g.sub||''}</span></button>`); b.onclick=()=>{ r.val.g=g.id; r.chk={att:[]}; r.t=0; save(); render(); }; sel.appendChild(b); });
+  c.appendChild($(`<p><b>Wähle deine Gruppe:</b></p>`)); c.appendChild(sel);
+  const g=s.groups.find(x=>x.id===r.val.g); if(!g) return;
+  c.appendChild($(`<div class="info" style="margin-top:16px"><h2>${g.name}</h2>${g.html}</div>`));
+  c.appendChild($(`<h2>Lesecheck</h2>`));
+  g.checks.forEach((q,k)=>{ r.chk['q'+k]=r.chk['q'+k]||{att:[]}; c.appendChild(mcBlock(q, r.chk['q'+k], ()=>{ const all=g.checks.every((_,j)=>r.chk['q'+j]&&r.chk['q'+j].done); r.chk.done=all; r.chk.wrong=g.checks.reduce((a,_,j)=>a+((r.chk['q'+j]||{}).att||[]).filter(x=>!x.ok).length,0); save(); })); });
+};
+R.mc = (s,c)=>{
+  const r=st(s.id); if(s.html) c.appendChild($(`<div class="info">${s.html}</div>`));
+  const box=mcBlock(s, r, ()=>{ if(s.why) whyBox(); save(); }); c.appendChild(box);
+  const wb=$(`<div style="margin-top:14px"></div>`); c.appendChild(wb);
+  function whyBox(){ wb.innerHTML=''; wb.appendChild($(`<p><b>${s.why}</b></p>`)); const t=$(`<textarea placeholder="Schreibe 1 Satz."></textarea>`); t.value=r.whyText||''; t.oninput=()=>{ r.whyText=t.value; save(); }; wb.appendChild(t); }
+  if(r.done && s.why) whyBox();
+};
+R.sort = (s,c)=>{
+  const r=st(s.id); r.val=r.val||{}; let order=r.order||shuffle(s.items.map((_,i)=>i)); r.order=order;
+  if(s.html) c.appendChild($(`<div class="info">${s.html}</div>`));
+  const list=$(`<div></div>`), f=$(`<div class="fb"></div>`), chk=$(`<button class="btn" style="margin-top:6px">Prüfen</button>`);
+  function draw(marks){
+    list.innerHTML='';
+    order.forEach(i=>{ const it=s.items[i]; const d=$(`<div class="sortitem"><div>${it.t}</div><div class="chips"></div></div>`);
+      if(r.done) d.classList.add('ok'); else if(marks) d.classList.add(marks[i]?'ok':'no');
+      s.cats.forEach((cat,k)=>{ const b=$(`<button class="chip ${r.val[i]===k?'sel':''}">${cat}</button>`); b.disabled=r.done; b.onclick=()=>{ r.val[i]=k; save(); draw(); }; d.querySelector('.chips').appendChild(b); });
+      list.appendChild(d); });
+  }
+  chk.onclick=()=>{
+    if(Object.keys(r.val).length<s.items.length){ fb(f,'info','Ordne zuerst alle Kärtchen zu.'); return; }
+    const marks={}; let n=0; s.items.forEach((it,i)=>{ marks[i]= r.val[i]===it.c; if(marks[i]) n++; });
+    r.att.push({ok:n===s.items.length, ts:Date.now(), n});
+    if(n===s.items.length){ r.done=true; fb(f,'ok', s.ok||'Super, alles richtig!'); chk.style.display='none'; draw(); }
+    else { fb(f,'no', `${n} von ${s.items.length} richtig. Die roten Kärtchen stimmen noch nicht. ${s.hint||''}`); draw(marks); // rote zurücksetzen, Reihenfolge neu
+      setTimeout(()=>{ s.items.forEach((it,i)=>{ if(!marks[i]) delete r.val[i]; }); r.order=order=shuffle(order); save(); draw(); }, 1800); }
+    save();
+  };
+  c.appendChild(list); if(!r.done) c.appendChild(chk); else fb(f,'ok', s.ok||'Super, alles richtig!'); c.appendChild(f); draw();
+};
+R.text = (s,c)=>{
+  const r=st(s.id); r.val=r.val||{texts:[]};
+  if(s.html) c.appendChild($(`<div class="info">${s.html}</div>`));
+  const f=$(`<div class="fb"></div>`);
+  (s.fields||[]).forEach((fl,i)=>{
+    c.appendChild($(`<p><b>${fl.label}</b></p>`)); if(fl.example) c.appendChild($(`<p class="word">Beispiel: ${fl.example}</p>`));
+    const t=$(`<textarea placeholder="${esc(fl.ph||'Schreibe hier …')}"></textarea>`); t.value=r.val.texts[i]||'';
+    const cnt=$(`<div class="count"></div>`);
+    const upd=()=>{ const n=(t.value||'').trim().length; cnt.textContent = n>= (fl.min||20) ? '✓' : ''; };
+    t.oninput=()=>{ r.val.texts[i]=t.value; upd(); save(); check(); }; upd();
+    c.appendChild(t); c.appendChild(cnt);
+  });
+  function check(){ const ok=(s.fields||[]).every((fl,i)=>((r.val.texts[i]||'').trim().length>=(fl.min||20)) && !junk(r.val.texts[i], fl.example));
+    if(ok && !r.done){ r.done=true; r.att.push({ok:true,ts:Date.now()}); fb(f,'ok','Gespeichert. Du kannst weitermachen.'); }
+    if(!ok && r.done){ r.done=false; f.className='fb'; } save(); }
+  c.appendChild(f); if(r.done) fb(f,'ok','Gespeichert. Du kannst weitermachen.');
+};
+R.guess = (s,c)=>{
+  const r=st(s.id); r.val=r.val||{g:{}, revealed:false};
+  const grid=$(`<div class="grid ${r.val.revealed?'revealed':''}"></div>`);
+  s.persons.forEach((p,i)=>{ const d=$(`<div class="person"><img src="${p.img}" alt="${esc(p.label)}"><div><b>${p.label}</b></div></div>`);
+    const se=$(`<select><option value="">Was macht diese Person?</option>${s.options.map((o,k)=>`<option value="${k}">${o}</option>`).join('')}</select>`);
+    if(r.val.g[i]!==undefined) se.value=r.val.g[i]; se.disabled=r.val.revealed;
+    se.onchange=()=>{ r.val.g[i]=se.value===''?undefined:+se.value; r.att.push({ts:Date.now(),ok:true}); save(); upd(); };
+    d.appendChild(se);
+    const right = r.val.g[i]===p.answer;
+    d.appendChild($(`<div class="rev">${r.val.revealed ? (right?'✅ ':'❌ ')+s.options[p.answer] : ''}</div>`)); grid.appendChild(d); });
+  c.appendChild(grid);
+  const f=$(`<div class="fb"></div>`);
+  const wait=$(`<div class="card" style="background:var(--lyellow);margin-top:16px"><p><b>Fertig? Dann warte auf die Auflösung am Beamer.</b><br>Deine Lehrkraft sagt dir dann ein Codewort.</p></div>`);
+  const inp=$(`<input type="text" placeholder="Codewort" autocomplete="off">`);
+  const btn=$(`<button class="btn green" style="margin-top:10px">Auflösung zeigen</button>`);
+  btn.onclick=()=>{ if(inp.value.trim().toUpperCase()===s.code){ r.val.revealed=true; r.done=true; save(); render(); } else fb(f,'no','Das Codewort stimmt nicht.'); };
+  function upd(){ const n=Object.values(r.val.g).filter(x=>x!==undefined).length; wait.style.display = n===s.persons.length && !r.val.revealed ? 'block':'none'; }
+  wait.appendChild(inp); wait.appendChild(btn); wait.appendChild(f);
+  if(!r.val.revealed){ c.appendChild(wait); upd(); }
+  else { const n=s.persons.filter((p,i)=>r.val.g[i]===p.answer).length; c.appendChild($(`<div class="card" style="background:var(--lblue);margin-top:16px"><p><b>Du hattest ${n} von ${s.persons.length} richtig.</b> ${s.after||''}</p></div>`)); }
+};
+R.link = (s,c)=>{ c.appendChild($(`<div class="info">${s.html}</div>`)); if(s.url) c.appendChild($(`<p><a class="btn" style="display:inline-block;text-decoration:none" href="${s.url}" target="_blank" rel="noopener">${s.btn||'Öffnen'}</a></p>`)); st(s.id).done=true; };
+R.raster = (s,c)=>{ c.appendChild($(`<div class="info">${s.html}</div>`)); st(s.id).done=true; };
+R.exit = (s,c)=>{
+  const r=st(s.id); r.val=r.val||{texts:[]}; r.mc=r.mc||{att:[]};
+  c.appendChild(mcBlock(s.mc, r.mc, ()=>{ r.val.mcWrong=r.mc.att.filter(a=>!a.ok).length; save(); done(); }));
+  c.appendChild($(`<p style="margin-top:18px"><b>${s.prompt}</b></p>`));
+  const t=$(`<textarea placeholder="Schreibe 1 ganzen Satz."></textarea>`); t.value=r.val.texts[0]||''; c.appendChild(t);
+  const f=$(`<div class="fb"></div>`); c.appendChild(f);
+  t.oninput=()=>{ r.val.texts[0]=t.value; save(); done(); };
+  s.fields=[{min:s.min||25}];
+  function done(){ const ok=r.mc.done && (r.val.texts[0]||'').trim().length>=(s.min||25) && !junk(r.val.texts[0]); if(ok && !r.done){ r.done=true; r.att.push({ok:true,ts:Date.now()}); fb(f,'ok','Danke! Hol dir jetzt deinen Lernpass.'); } if(!ok&&r.done&&!(r.val.texts[0]||'').trim()){r.done=false;} save(); }
+  if(r.done) fb(f,'ok','Danke! Hol dir jetzt deinen Lernpass.');
+};
+// Projektpass: Gruppe, Rolle, Logbuch je Stunde
+R.pass = (s,c)=>{
+  const r=st(s.id); r.val=r.val||{texts:[], sel:{}};
+  (s.selects||[]).forEach((q,k)=>{ c.appendChild($(`<p><b>${q.label}</b></p>`)); const se=$(`<select style="width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--line)"><option value="">bitte wählen</option>${q.options.map(o=>`<option>${o}</option>`).join('')}</select>`); se.value=r.val.sel[k]||''; se.onchange=()=>{ r.val.sel[k]=se.value; save(); chk(); }; c.appendChild(se); });
+  const f=$(`<div class="fb"></div>`);
+  (s.fields||[]).forEach((fl,i)=>{ c.appendChild($(`<p style="margin-top:16px"><b>${fl.label}</b></p>`)); if(fl.example) c.appendChild($(`<p class="word">Beispiel: ${fl.example}</p>`)); const t=$(`<textarea></textarea>`); t.value=r.val.texts[i]||''; t.oninput=()=>{ r.val.texts[i]=t.value; save(); chk(); }; c.appendChild(t); });
+  c.appendChild(f);
+  function chk(){ const ok=(s.selects||[]).every((_,k)=>r.val.sel[k]) && (s.fields||[]).every((fl,i)=>(r.val.texts[i]||'').trim().length>=(fl.min||25) && !junk(r.val.texts[i], fl.example)); if(ok&&!r.done){ r.done=true; r.att.push({ok:true,ts:Date.now()}); fb(f,'ok','Gespeichert.'); } if(!ok&&r.done){ r.done=false; f.className='fb'; } save(); }
+  if(r.done) fb(f,'ok','Gespeichert.');
+};
+R.stars = (s,c)=>{
+  const r=st(s.id); r.val=r.val||{stars:{}, texts:[]};
+  s.items.forEach((it,i)=>{ const d=$(`<div class="sortitem"><div><b>${it}</b></div><div class="stars"></div></div>`);
+    const sd=d.querySelector('.stars'); [1,2,3].forEach(n=>{ const b=$(`<button aria-label="${n} Sterne">★</button>`); if((r.val.stars[i]||0)>=n) b.classList.add('on'); b.onclick=()=>{ r.val.stars[i]=n; save(); render(); }; sd.appendChild(b); });
+    c.appendChild(d); });
+  (s.fields||[]).forEach((fl,i)=>{ c.appendChild($(`<p style="margin-top:16px"><b>${fl.label}</b></p>`)); const t=$(`<textarea></textarea>`); t.value=r.val.texts[i]||''; t.oninput=()=>{ r.val.texts[i]=t.value; save(); chk(); }; c.appendChild(t); });
+  const f=$(`<div class="fb"></div>`); c.appendChild(f);
+  function chk(){ const ok = s.items.every((_,i)=>r.val.stars[i]) && (s.fields||[]).every((fl,i)=>(r.val.texts[i]||'').trim().length>=(fl.min||25) && !junk(r.val.texts[i])); if(ok&&!r.done){ r.done=true; r.att.push({ok:true,ts:Date.now()}); fb(f,'ok','Danke für dein Feedback!'); } if(!ok&&r.done){r.done=false;f.className='fb';} save(); }
+  chk();
+};
+R.type_text = R.text;
+
+function render(){
+  header(); app.innerHTML='';
+  if(S.cur>=CFG.stations.length) return renderPass();
+  const s=CFG.stations[S.cur]; const c=card(s); app.appendChild(c);
+  (R[s.type]||(()=>{}))(s,c); save();
+  if(S.cur===0) app.appendChild(footer());
+}
+function fmt(ms){ const m=Math.floor(ms/60000), s=Math.round(ms%60000/1000); return m? m+' min '+s+' s' : s+' s'; }
+function renderPass(){
+  account();
+  const rows = CFG.stations.map(s=>({s, r:st(s.id), a:rate(s)})).filter(x=>x.a.c!=='n');
+  const green = rows.filter(x=>x.a.c==='g').length, total=rows.length;
+  const tt = CFG.stations.reduce((a,s)=>a+st(s.id).t,0);
+  const medal = green===total ? '🏆' : green>=total*.6 ? '🥇' : '🎖️';
+  const p=$(`<div class="pass"></div>`);
+  p.appendChild($(`<h1><span class="medal">${medal}</span> Lernpass</h1>`));
+  p.appendChild($(`<p class="lead">${esc(CFG.kicker)} – <b>${esc(CFG.title)}</b></p>`));
+  p.appendChild($(`<div class="prow"><span>Name</span><b>${esc(S.name||'—')}</b></div>`));
+  p.appendChild($(`<div class="prow"><span>Datum</span><b>${new Date().toLocaleDateString('de-DE')} · ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</b></div>`));
+  p.appendChild($(`<div class="prow"><span>Stationen geschafft</span><b>${rows.filter(x=>x.r.done).length} von ${total}</b></div>`));
+  p.appendChild($(`<div class="prow"><span>Arbeitszeit</span><b>${fmt(tt)}</b></div>`));
+  // unauffälliger Prüfcode (Ampel je Station, nur für die Lehrkraft lesbar)
+  const code=$(`<div class="prow"><span>Prüfcode</span><span class="code"></span></div>`);
+  rows.forEach(x=>{ const i=document.createElement('i'); i.style.background={g:'#3E8E5E',y:'#F2B134',r:'#DC2626'}[x.a.c]; code.querySelector('.code').appendChild(i); });
+  p.appendChild(code);
+  const ans=$(`<div class="answers"><b>Deine Antworten</b></div>`);
+  CFG.stations.forEach((s,k)=>{ const r=st(s.id);
+    if(s.type==='text'||s.type==='pass'){ (r.val&&r.val.texts||[]).forEach((t,i)=>{ if(t) ans.appendChild($(`<p><span class="word">${esc((s.fields[i]||{}).label||s.title)}</span><br>${esc(t)}</p>`)); }); if(s.type==='pass') (s.selects||[]).forEach((q,i)=>{ if(r.val&&r.val.sel[i]) ans.appendChild($(`<p><span class="word">${esc(q.label)}</span> ${esc(r.val.sel[i])}</p>`)); }); }
+    if(s.type==='mc' && r.whyText) ans.appendChild($(`<p><span class="word">${esc(s.why)}</span><br>${esc(r.whyText)}</p>`));
+    if(s.type==='exit' && r.val && r.val.texts[0]) ans.appendChild($(`<p><span class="word">Exit-Ticket: ${esc(s.prompt)}</span><br>${esc(r.val.texts[0])}</p>`));
+    if(s.type==='guess' && r.val){ const n=s.persons.filter((p,i)=>r.val.g[i]===p.answer).length; ans.appendChild($(`<p><span class="word">${esc(s.title)}</span><br>${n} von ${s.persons.length} richtig geraten</p>`)); }
+    if(s.type==='stars' && r.val){ ans.appendChild($(`<p><span class="word">Bewertung</span><br>${s.items.map((it,i)=>esc(it)+': '+'★'.repeat(r.val.stars[i]||0)).join(' · ')}</p>`)); (r.val.texts||[]).forEach((t,i)=>{ if(t) ans.appendChild($(`<p><span class="word">${esc(s.fields[i].label)}</span><br>${esc(t)}</p>`)); }); }
+  });
+  p.appendChild(ans);
+  const btns=$(`<div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"></div>`);
+  const pr=$(`<button class="btn green">Als PDF speichern / abgeben</button>`); pr.onclick=()=>window.print();
+  const bk=$(`<button class="btn alt">Zurück zu den Stationen</button>`); bk.onclick=()=>go(CFG.stations.length-1);
+  btns.appendChild(pr); btns.appendChild(bk); p.appendChild(btns);
+  p.appendChild($(`<p class="word noprint" style="margin-top:12px">${CFG.abgabe||'Tippe auf „Als PDF speichern“. Gib den Lernpass so ab, wie es deine Lehrkraft sagt.'}</p>`));
+  app.appendChild(p); app.appendChild(footer());
+}
+function footer(){
+  return $(`<div class="foot"><a href="https://ldressel.github.io/Katholische-Religionslehre/#kr8">← Zur Übersicht (Hub)</a><br><b>Bildnachweis:</b> ${CFG.credits||'Alle Grafiken: eigene Darstellungen, für diesen Unterricht erstellt, frei verwendbar (CC0).'}${(CFG.sources||[]).length?'<br><b>Quellen:</b> '+CFG.sources.map(x=>x.url?`${esc(x.t)} – <a href="${x.url}" target="_blank" rel="noopener">${esc(x.url.replace(/^https?:\/\//,''))}</a>`:esc(x.t)).join(' · '):''}</div>`);
+}
+// ---------- Lehrer-Modus: 5× auf das Logo tippen ----------
+let taps=0, tt0=0;
+document.getElementById('logo').addEventListener('click',()=>{ const n=Date.now(); if(n-tt0>2500) taps=0; tt0=n; taps++; if(taps>=5){ taps=0; teacher(); } });
+function teacher(){
+  account();
+  const T=document.getElementById('teacher'); T.style.display='block';
+  const rows=CFG.stations.map((s,i)=>{ const r=st(s.id), a=rate(s); return `<tr><td>${i+1}</td><td>${esc(s.title.replace(/<[^>]+>/g,''))}</td><td><span class="amp ${a.c}"></span></td><td>${fmt(r.t)}</td><td>${(r.att||[]).length + ((r.chk&&r.chk.att)?r.chk.att.length:0)}</td><td>${r.done?'✓':(r.skip?'übersprungen':'–')}</td><td>${esc(a.why)}</td></tr>`; }).join('');
+  T.innerHTML=`<h2>Lehrer-Ansicht · ${esc(S.name||'ohne Namen')}</h2><p>Grün = sorgfältig · Gelb = viel probiert / sehr schnell · Rot = durchgeklickt, übersprungen oder Text unbrauchbar · Grau = nur Info</p>
+  <table><tr><th>#</th><th>Station</th><th>Ampel</th><th>Zeit</th><th>Versuche</th><th>Status</th><th>Hinweise</th></tr>${rows}</table>
+  <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="tclose">Schließen</button><button class="btn alt" id="treset">Alles zurücksetzen (neues Kind)</button></p>`;
+  document.getElementById('tclose').onclick=()=>T.style.display='none';
+  document.getElementById('treset').onclick=()=>{ if(confirm('Alle Eingaben auf diesem iPad löschen?')){ try{localStorage.removeItem(KEY)}catch(e){} location.reload(); } };
+}
+render();
+</script>
+</body>
+</html>

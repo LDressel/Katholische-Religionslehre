@@ -31,4 +31,5 @@ Direktlinks auf einen Reiter einer Lernseite: `…/kirchenaemter/#hilfe` (auch `
 
 | Jgst. | Sequenz | Seite |
 |---|---|---|
+| 8 | 5 Rassismus und Diskriminierung | Stunden 1–5 + Projekt (`kr8/sequenz-5-rassismus/…`): denken-in-schubladen, ausgegrenzt, judenfeindschaft, anne-frank, jesus-holt-in-die-mitte, projekt |
 | 9 | 2 Kirche – Gemeinschaft mit Auftrag | Stunde 1: Wer macht was? – Ämter in der Kirche (`kr9/sequenz-2-kirche/kirchenaemter/`) |
