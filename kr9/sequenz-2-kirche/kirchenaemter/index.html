@@ -64,18 +64,27 @@
   .weihe-text { min-height: 120px; }
   .sakrament-band { text-align: center; font-weight: bold; color: var(--navy); background: var(--hell-2); border-radius: 8px; padding: 6px; margin-top: -8px; margin-left: calc(25% + 3px); }
 
-  /* Quiz */
-  .frage { padding: 16px 18px; margin-bottom: 12px; }
-  .frage h3 { margin: 0 0 10px; color: var(--navy); font-size: 1.02rem; }
-  .optionen { display: grid; gap: 8px; }
-  .option { text-align: left; border: 2px solid var(--linie); background: var(--weiss); border-radius: 10px; padding: 10px 12px; }
-  .option:hover:not([disabled]) { border-color: var(--navy); }
-  .option.richtig { background: var(--gruen-hell); border-color: var(--gruen); font-weight: bold; }
-  .option.falsch { background: var(--rot-hell); border-color: var(--rot); }
-  .option[disabled] { cursor: default; color: #111; }
-  .rueck { margin-top: 8px; font-size: .92rem; }
-  .rueck.ok { color: var(--gruen); } .rueck.no { color: var(--rot); }
-  .ergebnis { text-align: center; padding: 16px; font-weight: bold; color: var(--navy); }
+  /* Spiel */
+  .spiel { padding: 18px 20px; }
+  .spiel-kopf { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: bold; color: var(--navy); }
+  .punkte { background: var(--orange); border-radius: 999px; padding: 3px 12px; }
+  .hinweise { display: grid; gap: 8px; margin-bottom: 14px; }
+  .hinweis { background: var(--hell); border-left: 6px solid var(--navy); border-radius: 10px; padding: 10px 14px; font-size: 1.05rem; animation: rein .3s ease; }
+  .hinweis small { display: block; color: var(--mut); font-weight: bold; font-size: .75rem; margin-bottom: 2px; }
+  @keyframes rein { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .wahl { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .wahl button { border: 2px solid var(--linie); background: #fff; border-radius: 10px; padding: 10px 8px; font-weight: bold; color: var(--navy); }
+  .wahl button:hover:not([disabled]) { border-color: var(--navy); }
+  .wahl button.falsch { background: var(--rot-hell); border-color: var(--rot); color: var(--rot); text-decoration: line-through; }
+  .wahl button.richtig { background: var(--gruen-hell); border-color: var(--gruen); color: var(--gruen); }
+  .wahl button[disabled] { cursor: default; }
+  .meldung { margin-top: 12px; font-weight: bold; min-height: 1.5em; }
+  .meldung.ok { color: var(--gruen); } .meldung.no { color: var(--rot); }
+  .ende { text-align: center; }
+  .ende .gross { font-size: 3rem; font-weight: bold; color: var(--navy); line-height: 1.1; }
+  .ende .sterne { font-size: 2rem; letter-spacing: 6px; color: var(--orange); }
+  .ende .zeigen { margin: 14px auto 0; max-width: 460px; background: var(--orange-hell); border-left: 6px solid var(--orange); border-radius: 10px; padding: 10px 14px; text-align: left; }
+  .hilfe-titel { color: var(--navy); font-size: 1.1rem; margin: 26px 0 10px; }
 
   /* Hilfe */
   .hilfe { padding: 16px 18px; margin-bottom: 12px; }
@@ -86,7 +95,7 @@
 
   section[hidden] { display: none; }
   @media (max-width: 860px) { .aemter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .amt strong { overflow-wrap: anywhere; hyphens: auto; }
+  .amt strong { overflow-wrap: break-word; }
   @media (max-width: 420px) { .treppe { gap: 6px; } .stufe-w { font-size: .85rem; } }
 </style>
 </head>
@@ -95,7 +104,7 @@
   <div class="kopf-innen">
     <nav class="brotkrumen"><a href="../../../#kr9">← Religion · Jahrgangsstufe 9</a> · Sequenz 2: Kirche</nav>
     <h1>Wer macht was? – Ämter in der Kirche</h1>
-    <p>Tippe auf ein Amt und lies, welche Aufgaben es hat. Damit löst du die Aufgaben 4, 5 und ★ auf deinem Arbeitsblatt.</p>
+    <p>Tippe auf ein Amt und lies, welche Aufgaben es hat. Damit löst du Aufgabe 3 und ★ auf deinem Arbeitsblatt. Am Ende der Stunde: Exit-Ticket.</p>
   </div>
 </header>
 
@@ -105,14 +114,16 @@
   <div class="reiter" role="tablist">
     <button role="tab" data-tab="aemter" aria-selected="true">Ämter <span class="zahl">8</span></button>
     <button role="tab" data-tab="weihe" aria-selected="false">Weihe &amp; Laien</button>
-    <button role="tab" data-tab="check" aria-selected="false">Check dich ★</button>
-    <button role="tab" data-tab="hilfe" aria-selected="false">Hilfekarten</button>
+    <button role="tab" data-tab="hilfe" aria-selected="false">Hilfe Vorderseite</button>
+    <button role="tab" data-tab="exit" aria-selected="false">Exit-Ticket</button>
   </div>
 
   <!-- Ämter -->
   <section id="tab-aemter">
     <div class="fortschritt"><div class="balken"><div id="balken"></div></div><span id="zaehler">0 von 8 gelesen</span></div>
     <div class="aemter" id="aemter"></div>
+    <h2 class="hilfe-titel">Hilfe zur Rückseite</h2>
+    <div id="hilfen-rs"></div>
   </section>
 
   <!-- Weihe -->
@@ -130,17 +141,17 @@
     </div>
   </section>
 
-  <!-- Quiz -->
-  <section id="tab-check" hidden>
-    <div class="info" style="margin-bottom:12px">Fertig mit dem Arbeitsblatt? Teste dein Wissen – 6 Fragen. Du kannst so oft neu starten, wie du willst.</div>
-    <div id="quiz"></div>
-    <div class="karte ergebnis" id="ergebnis" hidden></div>
+  <!-- Exit -->
+  <section id="tab-exit" hidden>
+    <div class="info" style="margin-bottom:12px"><b>Exit-Ticket: Wer bin ich?</b> Lies den Hinweis und tippe auf das passende Amt. Falsch? Dann kommt der nächste Hinweis.
+      Richtig nach Hinweis 1 = <b>3 Punkte</b>, nach Hinweis 2 = <b>2 Punkte</b>, nach Hinweis 3 = <b>1 Punkt</b>.</div>
+    <div class="karte spiel" id="spiel"></div>
   </section>
 
   <!-- Hilfe -->
   <section id="tab-hilfe" hidden>
-    <div class="info" style="margin-bottom:12px"><b>Erst selbst probieren!</b> Wenn du nicht weiterkommst, öffne die Hilfekarte zu deiner Aufgabe.</div>
-    <div id="hilfen"></div>
+    <div class="info" style="margin-bottom:12px"><b>Erst selbst probieren!</b> Wenn du auf der Vorderseite nicht weiterkommst, öffne die Hilfekarte zu deiner Aufgabe.</div>
+    <div id="hilfen-vs"></div>
   </section>
 </main>
 
@@ -218,7 +229,7 @@
     <button class="amt ${a.extra ? "extra" : ""}" data-i="${i}">
       <span class="nummer">${i + 1}</span>
       <span class="symbol">${a.sym}</span>
-      <strong>${a.name}</strong><small>${a.teaser}</small>
+      <strong>${a.name.replace("-/", "-/<wbr>")}</strong><small>${a.teaser}</small>
     </button>`).join("");
   function fortschritt() {
     box.querySelectorAll(".amt").forEach(b => b.classList.toggle("gelesen", gelesen.has(+b.dataset.i)));
@@ -265,55 +276,88 @@
     document.getElementById("weihe-text").innerHTML = `<h3 style="margin:0 0 6px;color:var(--navy)">${w[0]}</h3><p style="margin:0">${w[1]}</p>`;
   });
 
-  // ---------- Check dich ----------
-  const FRAGEN = [
-    ["Wer gehört <b>nicht</b> zum Weihesakrament?", ["Diakon", "Gemeindereferentin", "Bischof"], 1, "Gemeindereferentinnen sind Laien – nicht geweiht."],
-    ["Was bedeutet das Wort „Diakon“?", ["Fels", "Hirte", "Diener"], 2, "„Diakon“ heißt Diener."],
-    ["Wer darf die Messe (Eucharistie) feiern?", ["der Pfarrer", "der Diakon", "der Pastoralreferent"], 0, "Nur Priester feiern die Eucharistie – der Pfarrer ist ein Priester."],
-    ["Wo hat der Papst seinen Sitz?", ["in Jerusalem", "im Vatikan (Rom)", "in München"], 1, "Der Papst ist Bischof von Rom, sein Sitz ist der Vatikan."],
-    ["Wie heißt ein Bischof, der ein großes Bistum leitet?", ["Erzbischof", "Dekan", "Weihbischof"], 0, "Leitet er ein großes Bistum, heißt er Erzbischof."],
-    ["Wer gehört zu den Laien?", ["der Weihbischof", "die Ministrantin", "der Diakon"], 1, "Alle Getauften ohne Weihe sind Laien – z. B. Ministrantinnen."]
+  // ---------- Exit-Ticket: Wer bin ich? ----------
+  const WAHL = ["Papst", "Kardinal", "Bischof", "Weihbischof", "Pfarrer", "Diakon", "Gemeindereferent/in"];
+  const RAETSEL = [
+    [["Ich bin Nachfolger der Apostel.", "Ich weihe Priester und Diakone.", "Ich leite ein ganzes Bistum."], "Bischof"],
+    [["Ich bin geweiht, aber ich feiere keine Messe.", "Ich taufe, predige und leite Beerdigungen.", "Mein Name heißt „Diener“ – und ich darf verheiratet sein."], "Diakon"],
+    [["Ich bin meistens auch Bischof.", "Ich berate den Papst.", "Ich trage Rot und wähle im Konklave den Papst."], "Kardinal"],
+    [["Ich bin Priester.", "Ich spende Sakramente wie Taufe und Beichte.", "Ich leite eine Pfarrei und feiere jeden Sonntag die Eucharistie."], "Pfarrer"],
+    [["Ich arbeite in der Pfarrei.", "Ich bin nicht geweiht, habe aber Religionspädagogik studiert.", "Ich bereite Kinder auf die Erstkommunion vor."], "Gemeindereferent/in"],
+    [["Ich bin zum Bischof geweiht.", "Ich spende in deinem Bistum oft die Firmung.", "Ich vertrete den Bischof – aber ich leite kein eigenes Bistum."], "Weihbischof"],
+    [["Ich bin auch Bischof – von einer besonderen Stadt.", "Ich ernenne die Bischöfe.", "Ich leite die Weltkirche als Nachfolger des Petrus."], "Papst"]
   ];
-  const quiz = document.getElementById("quiz"); let punkte = 0, beantwortet = 0;
-  function quizStart() {
-    punkte = 0; beantwortet = 0; document.getElementById("ergebnis").hidden = true;
-    quiz.innerHTML = FRAGEN.map((f, i) => `
-      <div class="karte frage" data-f="${i}"><h3>${i + 1}. ${f[0]}</h3>
-        <div class="optionen">${f[1].map((o, j) => `<button class="option" data-j="${j}">${o}</button>`).join("")}</div>
-        <div class="rueck" aria-live="polite"></div></div>`).join("");
+  const MAX = RAETSEL.length * 3;
+  const spiel = document.getElementById("spiel");
+  let reihe = [], runde = 0, stufe = 0, summe = 0, gesperrt = false;
+  function mischen(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function spielStart() { reihe = mischen(RAETSEL); runde = 0; summe = 0; zeigeRunde(); }
+  function zeigeRunde() {
+    stufe = 0; gesperrt = false; const r = reihe[runde];
+    spiel.innerHTML = `<div class="spiel-kopf"><span>Rätsel ${runde + 1} von ${reihe.length}</span><span class="punkte">${summe} Punkte</span></div>
+      <div class="hinweise" id="hinweise"></div>
+      <div class="wahl">${WAHL.map(w => `<button data-w="${w}">${w}</button>`).join("")}</div>
+      <div class="meldung" id="meldung" aria-live="polite"></div>`;
+    hinweis();
   }
-  quiz.addEventListener("click", e => {
-    const o = e.target.closest(".option"); if (!o || o.disabled) return;
-    const fr = o.closest(".frage"); const f = FRAGEN[+fr.dataset.f]; const j = +o.dataset.j; const ok = j === f[2];
-    fr.querySelectorAll(".option").forEach((b, k) => { b.disabled = true; if (k === f[2]) b.classList.add("richtig"); });
-    if (!ok) o.classList.add("falsch");
-    const r = fr.querySelector(".rueck"); r.className = "rueck " + (ok ? "ok" : "no"); r.innerHTML = (ok ? "✓ Richtig! " : "✗ Leider falsch. ") + f[3];
-    if (ok) punkte++; beantwortet++;
-    if (beantwortet === FRAGEN.length) {
-      const e2 = document.getElementById("ergebnis"); e2.hidden = false;
-      e2.innerHTML = `Du hast <span style="color:var(--gruen)">${punkte} von ${FRAGEN.length}</span> Fragen richtig. ${punkte === FRAGEN.length ? "Stark! 🎉" : "Schau dir die Karten noch einmal an."}<br><button class="knopf orange" style="margin-top:10px" id="neu">Noch einmal</button>`;
-      document.getElementById("neu").onclick = () => { quizStart(); quiz.scrollIntoView({ behavior: "smooth" }); };
+  function hinweis() {
+    const h = document.createElement("div"); h.className = "hinweis";
+    h.innerHTML = `<small>Hinweis ${stufe + 1}</small>${reihe[runde][0][stufe]}`; document.getElementById("hinweise").appendChild(h);
+  }
+  function weiter() { runde++; if (runde < reihe.length) zeigeRunde(); else ende(); }
+  spiel.addEventListener("click", e => {
+    const b = e.target.closest(".wahl button"); if (b && !gesperrt && !b.disabled) {
+      const loesung = reihe[runde][1]; const m = document.getElementById("meldung");
+      if (b.dataset.w === loesung) {
+        const p = 3 - stufe; summe += p; gesperrt = true; b.classList.add("richtig");
+        spiel.querySelectorAll(".wahl button").forEach(x => x.disabled = true);
+        m.className = "meldung ok"; m.textContent = `✓ Richtig! +${p} ${p === 1 ? "Punkt" : "Punkte"}`;
+        spiel.querySelector(".punkte").textContent = summe + " Punkte";
+        setTimeout(weiter, 1300);
+      } else {
+        b.classList.add("falsch"); b.disabled = true; stufe++;
+        if (stufe < 3) { m.className = "meldung no"; m.textContent = "✗ Leider nicht – hier ist der nächste Hinweis."; hinweis(); }
+        else {
+          gesperrt = true; spiel.querySelectorAll(".wahl button").forEach(x => { x.disabled = true; if (x.dataset.w === loesung) x.classList.add("richtig"); });
+          m.className = "meldung no"; m.textContent = `✗ Gesucht war: ${loesung}. 0 Punkte.`; setTimeout(weiter, 2000);
+        }
+      }
     }
+    if (e.target.id === "nochmal") spielStart();
   });
-  quizStart();
+  function ende() {
+    const anteil = summe / MAX; const sterne = anteil >= .85 ? 3 : anteil >= .6 ? 2 : anteil >= .35 ? 1 : 0;
+    spiel.innerHTML = `<div class="ende">
+      <div style="color:var(--mut);font-weight:bold">Exit-Ticket · Ämter in der Kirche</div>
+      <div class="gross">${summe} / ${MAX}</div><div>Punkte</div>
+      <div class="sterne">${"★".repeat(sterne)}${"☆".repeat(3 - sterne)}</div>
+      <p>${sterne === 3 ? "Super – du kennst die Ämter richtig gut!" : sterne === 2 ? "Gut gemacht!" : "Schau dir die Ämterkarten noch einmal an."}</p>
+      <div class="zeigen"><b>1.</b> Zeige diesen Bildschirm deiner Lehrkraft.<br><b>2.</b> Zurück zur Leitfrage: Wer ist in unserem Ort für dich zuständig? Sag es deinem Nachbarn.</div>
+      <button class="knopf hell" id="nochmal" style="margin-top:14px">Noch einmal spielen</button></div>`;
+  }
+  spielStart();
 
-  // ---------- Hilfekarten ----------
-  const HILFEN = [
-    ["Aufgabe 1 · Pyramide", "Die Pyramide geht von <b>klein (unten)</b> nach <b>groß (oben)</b>.<ul><li>Pfarrei → der Pfarrer</li><li>Dekanat → der Dekan</li><li>Bistum → der Bischof</li><li>Bischofskonferenz → ihr Vorsitzender</li><li>Weltkirche → der Papst</li></ul><p style=\"margin:8px 0 0\">Unser Ort: Indersdorf liegt im Landkreis <b>Dachau</b>, das Bistum heißt wie zwei Städte.</p>"],
-    ["Aufgabe 3 · Mt 16,18", "<ul><li>Was heißt der Name <b>„Petrus“</b> auf Deutsch? (Lies den Vers genau.)</li><li>Was baut Jesus auf diesen Felsen?</li><li>Petrus ist in <b>Rom</b> gestorben. Der Papst ist Bischof von <b>Rom</b> …</li></ul><p style=\"margin:8px 0 0\">Satzanfang: <i>„Jesus nennt Simon … Deshalb …“</i></p>"],
-    ["Aufgabe 4 · Tabelle", "<ul><li>Öffne die Karten <b>1 bis 7</b> nacheinander.</li><li>Die <b>Aufgaben</b> stehen in der Liste – schreibe 2 bis 3 Stichworte ab.</li><li>Den <b>Wirkungsbereich</b> findest du im blauen Kasten „<b>Wo?</b>“.</li></ul>"],
-    ["Aufgabe 5 · Wer bin ich?", "Achte auf Signalwörter:<ul><li><b>Konklave, Rot</b> → Karte 2</li><li><b>Firmung, vertritt den Bischof</b> → Karte 4</li><li><b>Eucharistie, leitet die Pfarrei</b> → Karte 5</li><li><b>verheiratet, taufen</b> → Karte 6</li><li><b>nicht geweiht, Studium</b> → Karte 7</li></ul>"],
+  // ---------- Hilfekarten (bei der jeweiligen Aufgabe) ----------
+  const HILFE_VS = [
+    ["Aufgabe 1 · Pyramide", "Die Pyramide geht von <b>klein (unten)</b> nach <b>groß (oben)</b> – genau wie die Nummern 1–5 im Infotext.<ul><li>Pfarrei → der Pfarrer</li><li>Dekanat → der Dekan</li><li>Bistum → der Bischof</li><li>Bischofskonferenz → ihr Vorsitzender</li><li>Weltkirche → der Papst</li></ul><p style=\"margin:8px 0 0\">„Unser Beispiel“ steht im Infotext jeweils am Ende des Abschnitts.</p>"],
+    ["Aufgabe 2 · Mt 16,18", "<ul><li>Was heißt der Name <b>„Petrus“</b> auf Deutsch? (Lies den Vers genau.)</li><li>Was baut Jesus auf diesen Felsen?</li><li>Petrus ist in <b>Rom</b> gestorben. Der Papst ist Bischof von <b>Rom</b> …</li></ul><p style=\"margin:8px 0 0\">Satzanfang: <i>„Jesus nennt Simon … Deshalb …“</i></p>"]
+  ];
+  const HILFE_RS = [
+    ["Aufgabe 3 · Tabelle", "<ul><li>Öffne die Karten <b>1 bis 7</b> nacheinander.</li><li>Die <b>Aufgaben</b> stehen in der Liste mit Punkten – schreibe 2 davon in Stichworten ab.</li><li>Den <b>Wirkungsbereich</b> findest du im blauen Kasten „<b>Wo?</b>“.</li></ul>"],
     ["★ Weißer Rauch", "Öffne die Karte <b>2 (Kardinal)</b> und lies den orangen Kasten zum <b>Konklave</b>."]
   ];
-  document.getElementById("hilfen").innerHTML = HILFEN.map((h, i) => `
-    <div class="karte hilfe" id="hilfe-${i}"><h3>Hilfekarte · ${h[0]}</h3>
+  function hilfeListe(id, liste) {
+    const el = document.getElementById(id);
+    el.innerHTML = liste.map((h, i) => `<div class="karte hilfe"><h3>Hilfekarte · ${h[0]}</h3>
       <button class="knopf hell verdeckt" data-h="${i}">Hilfe anzeigen</button></div>`).join("");
-  document.getElementById("hilfen").addEventListener("click", e => {
-    const b = e.target.closest(".verdeckt"); if (!b) return;
-    const d = document.createElement("div"); d.className = "tipp"; d.innerHTML = HILFEN[+b.dataset.h][1]; b.replaceWith(d);
-  });
+    el.addEventListener("click", e => {
+      const b = e.target.closest(".verdeckt"); if (!b) return;
+      const d = document.createElement("div"); d.className = "tipp"; d.innerHTML = liste[+b.dataset.h][1]; b.replaceWith(d);
+    });
+  }
+  hilfeListe("hilfen-vs", HILFE_VS); hilfeListe("hilfen-rs", HILFE_RS);
 
-  // ---------- Reiter + Adresse (#aemter, #weihe, #check, #hilfe) ----------
+  // ---------- Reiter + Adresse (#aemter, #weihe, #hilfe, #exit) ----------
   const tabs = document.querySelectorAll(".reiter button");
   function zeigeTab(name, push) {
     if (!document.getElementById("tab-" + name)) name = "aemter";

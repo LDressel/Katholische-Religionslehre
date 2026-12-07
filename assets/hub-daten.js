@@ -33,7 +33,7 @@ window.HUB = {
               stunde: "Stunde 1",
               art: "Lernseite",
               pfad: "kr9/sequenz-2-kirche/kirchenaemter/",
-              text: "Ämter von Papst bis Gemeindereferentin, Weihestufen, Selbsttest und Hilfekarten."
+              text: "Ämterkarten von Papst bis Gemeindereferentin, Weihestufen, Hilfekarten und Exit-Ticket „Wer bin ich?“."
             }
           ]
         },

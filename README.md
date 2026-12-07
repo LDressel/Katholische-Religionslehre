@@ -25,7 +25,7 @@ Beispiel: `kr9/sequenz-2-kirche/kirchenaemter/` → https://ldressel.github.io/K
 3. Gemeinsames Design einbinden: `<link rel="stylesheet" href="../../../assets/kr.css">`.
 
 Direktlinks auf eine Jahrgangsstufe: `…/Katholische-Religionslehre/#kr9`.
-Direktlinks auf einen Reiter einer Lernseite: `…/kirchenaemter/#hilfe` (auch `#aemter`, `#weihe`, `#check`).
+Direktlinks auf einen Reiter einer Lernseite: `…/kirchenaemter/#hilfe` (auch `#aemter`, `#weihe`, `#exit`).
 
 ## Inhalte
 
