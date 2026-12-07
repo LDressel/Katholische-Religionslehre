@@ -98,6 +98,7 @@ let S;
 function load(){ try{ S = JSON.parse(localStorage.getItem(KEY)) }catch(e){} if(!S||!S.v) S={v:1,name:'',cur:0,st:{},started:Date.now()}; }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)) }catch(e){} }
 load();
+if(S.name){ S.name=''; save(); } // keine Namen speichern
 const st = id => (S.st[id] = S.st[id] || {t:0, att:[], done:false, skip:false, val:null, views:0});
 // aktive Zeit pro Station messen (nur wenn Seite sichtbar)
 let tick = Date.now();
@@ -162,7 +163,7 @@ const app = document.getElementById('app');
 document.getElementById('kick').textContent = CFG.kicker;
 document.getElementById('ttl').textContent = CFG.title;
 function header(){
-  document.getElementById('who').textContent = S.name ? S.name : '';
+  document.getElementById('who').textContent = '';
   const sd = document.getElementById('steps'); sd.innerHTML='';
   CFG.stations.forEach((s,i)=>{ const d=document.createElement('div'); d.className='dot'+(i===S.cur?' cur':(st(s.id).done?' done':'')); sd.appendChild(d); });
   document.getElementById('pos').textContent = (S.cur<CFG.stations.length? 'Station '+(S.cur+1)+' von '+CFG.stations.length : '');
@@ -174,7 +175,6 @@ function go(i){ account(); S.cur=Math.max(0,Math.min(i,CFG.stations.length)); sa
 document.getElementById('back').onclick=()=>go(S.cur-1);
 document.getElementById('next').onclick=()=>{
   const s=CFG.stations[S.cur]; const r=st(s.id);
-  if(s.type==='start' && !S.name.trim()){ alert('Bitte gib zuerst deinen Namen ein.'); return; }
   if(!r.done && !['info','link','reveal','raster','start','group'].includes(s.type)){
     if(!confirm('Diese Aufgabe ist noch nicht fertig. Trotzdem weiter?')) return; r.skip=true;
   }
@@ -214,8 +214,6 @@ function mcBlock(q, rec, onOk, opts={}){
 const R = {};
 R.start = (s,c)=>{
   c.appendChild($(`<div>${s.html||''}</div>`));
-  const i=$(`<input type="text" placeholder="Vorname und Nachname" autocomplete="off">`); i.value=S.name; i.oninput=()=>{ S.name=i.value; save(); header(); };
-  c.appendChild($(`<p><b>Wie heißt du?</b></p>`)); c.appendChild(i);
   st(s.id).done=true;
 };
 R.info = (s,c)=>{
@@ -353,7 +351,6 @@ function renderPass(){
   const p=$(`<div class="pass"></div>`);
   p.appendChild($(`<h1><span class="medal">${medal}</span> Lernpass</h1>`));
   p.appendChild($(`<p class="lead">${esc(CFG.kicker)} – <b>${esc(CFG.title)}</b></p>`));
-  p.appendChild($(`<div class="prow"><span>Name</span><b>${esc(S.name||'—')}</b></div>`));
   p.appendChild($(`<div class="prow"><span>Datum</span><b>${new Date().toLocaleDateString('de-DE')} · ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</b></div>`));
   p.appendChild($(`<div class="prow"><span>Stationen geschafft</span><b>${rows.filter(x=>x.r.done).length} von ${total}</b></div>`));
   p.appendChild($(`<div class="prow"><span>Arbeitszeit</span><b>${fmt(tt)}</b></div>`));
@@ -387,7 +384,7 @@ function teacher(){
   account();
   const T=document.getElementById('teacher'); T.style.display='block';
   const rows=CFG.stations.map((s,i)=>{ const r=st(s.id), a=rate(s); return `<tr><td>${i+1}</td><td>${esc(s.title.replace(/<[^>]+>/g,''))}</td><td><span class="amp ${a.c}"></span></td><td>${fmt(r.t)}</td><td>${(r.att||[]).length + ((r.chk&&r.chk.att)?r.chk.att.length:0)}</td><td>${r.done?'✓':(r.skip?'übersprungen':'–')}</td><td>${esc(a.why)}</td></tr>`; }).join('');
-  T.innerHTML=`<h2>Lehrer-Ansicht · ${esc(S.name||'ohne Namen')}</h2><p>Grün = sorgfältig · Gelb = viel probiert / sehr schnell · Rot = durchgeklickt, übersprungen oder Text unbrauchbar · Grau = nur Info</p>
+  T.innerHTML=`<h2>Lehrer-Ansicht</h2><p>Grün = sorgfältig · Gelb = viel probiert / sehr schnell · Rot = durchgeklickt, übersprungen oder Text unbrauchbar · Grau = nur Info</p>
   <table><tr><th>#</th><th>Station</th><th>Ampel</th><th>Zeit</th><th>Versuche</th><th>Status</th><th>Hinweise</th></tr>${rows}</table>
   <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="tclose">Schließen</button><button class="btn alt" id="treset">Alles zurücksetzen (neues Kind)</button></p>`;
   document.getElementById('tclose').onclick=()=>T.style.display='none';
