@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Katholische Religionslehre – Lernseiten</title>
+<link rel="stylesheet" href="assets/kr.css">
+<style>
+  .stufen { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 22px; }
+  .stufe {
+    border: 2px solid var(--navy); background: var(--weiss); color: var(--navy);
+    border-radius: var(--radius); padding: 12px 6px 10px; text-align: center; font-weight: bold;
+  }
+  .stufe .gross { display: block; font-size: 2rem; line-height: 1; }
+  .stufe .klein { display: block; font-size: .78rem; font-weight: normal; margin-top: 4px; color: var(--mut); }
+  .stufe[aria-selected="true"] { background: var(--navy); color: var(--weiss); box-shadow: 0 0 0 4px var(--orange); }
+  .stufe[aria-selected="true"] .klein { color: #D6DEEC; }
+  .stufe.leer { opacity: .6; }
+
+  .sequenz { margin-bottom: 14px; overflow: hidden; }
+  .sequenz > summary {
+    list-style: none; display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; cursor: pointer; font-weight: bold; color: var(--navy); font-size: 1.08rem;
+  }
+  .sequenz > summary::-webkit-details-marker { display: none; }
+  .sequenz > summary .nr {
+    flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%;
+    background: var(--navy); color: var(--weiss); display: grid; place-items: center; font-size: 1rem;
+  }
+  .sequenz > summary .titel { flex: 1; }
+  .sequenz > summary .pfeil { transition: transform .2s; color: var(--mut); }
+  .sequenz[open] > summary .pfeil { transform: rotate(90deg); }
+  .sequenz .inhalt { padding: 0 18px 16px 74px; }
+  .eintraege { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .eintrag {
+    display: block; text-decoration: none; color: inherit; background: var(--hell);
+    border-radius: 12px; padding: 12px 14px; border: 2px solid transparent;
+  }
+  .eintrag:hover { border-color: var(--orange); }
+  .eintrag .kopfzeile { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .eintrag h3 { margin: 0 0 4px; font-size: 1.02rem; color: var(--navy); }
+  .eintrag p { margin: 0; font-size: .88rem; color: #333; }
+  .leer-hinweis { color: var(--mut); font-style: italic; margin: 0; }
+  .keine { padding: 26px; text-align: center; color: var(--mut); }
+  @media (max-width: 700px) {
+    .stufen { grid-template-columns: repeat(3, 1fr); }
+    .sequenz .inhalt { padding-left: 18px; }
+  }
+</style>
+</head>
+<body>
+<header class="kopf">
+  <div class="kopf-innen">
+    <div class="oberzeile">Mittelschule · Religion</div>
+    <h1 id="hub-titel">Katholische Religionslehre</h1>
+    <p id="hub-untertitel"></p>
+  </div>
+</header>
+
+<main>
+  <h2 style="color:var(--navy);margin:4px 0 12px;font-size:1.15rem">Wähle deine Jahrgangsstufe</h2>
+  <div class="stufen" role="tablist" id="stufen"></div>
+  <section id="sequenzen" aria-live="polite"></section>
+</main>
+<footer class="fuss">Lernseiten für den Religionsunterricht · Inhalte ohne Gewähr · keine Anmeldung, keine Datenerhebung</footer>
+
+<script src="assets/hub-daten.js"></script>
+<script>
+(function () {
+  const H = window.HUB;
+  document.getElementById("hub-titel").textContent = H.titel;
+  document.getElementById("hub-untertitel").textContent = H.untertitel;
+  const stufenBox = document.getElementById("stufen");
+  const seqBox = document.getElementById("sequenzen");
+  const anzahl = j => j.sequenzen.reduce((a, s) => a + s.eintraege.length, 0);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function zeige(stufe) {
+    const J = H.jahrgangsstufen.find(j => j.stufe === stufe);
+    stufenBox.querySelectorAll(".stufe").forEach(b => b.setAttribute("aria-selected", String(+b.dataset.stufe === stufe)));
+    if (!J || !J.sequenzen.length) {
+      seqBox.innerHTML = `<div class="karte keine">Für die ${stufe}. Klasse gibt es noch keine Lernseiten.</div>`;
+    } else {
+      seqBox.innerHTML = J.sequenzen.map(s => {
+        const hat = s.eintraege.length > 0;
+        const liste = hat
+          ? `<div class="eintraege">${s.eintraege.map(e => `
+              <a class="eintrag" href="${esc(e.pfad)}">
+                <div class="kopfzeile">${e.stunde ? `<span class="chip orange">${esc(e.stunde)}</span>` : ""}${e.art ? `<span class="chip" style="background:#fff">${esc(e.art)}</span>` : ""}</div>
+                <h3>${esc(e.titel)}</h3>${e.text ? `<p>${esc(e.text)}</p>` : ""}
+              </a>`).join("")}</div>`
+          : `<p class="leer-hinweis">Hier kommen bald Lernseiten dazu.</p>`;
+        return `<details class="karte sequenz" ${hat ? "open" : ""}>
+            <summary><span class="nr">${s.nr}</span><span class="titel">Sequenz ${s.nr}: ${esc(s.titel)}</span>
+            <span class="chip">${s.eintraege.length} ${s.eintraege.length === 1 ? "Seite" : "Seiten"}</span><span class="pfeil">▶</span></summary>
+            <div class="inhalt">${liste}</div></details>`;
+      }).join("");
+    }
+    try { history.replaceState(null, "", "#kr" + stufe); } catch (e) {}
+  }
+
+  stufenBox.innerHTML = H.jahrgangsstufen.map(j => {
+    const n = anzahl(j);
+    return `<button class="stufe ${n ? "" : "leer"}" role="tab" data-stufe="${j.stufe}" aria-selected="false">
+      <span class="gross">${j.stufe}</span><span class="klein">${n ? n + (n === 1 ? " Lernseite" : " Lernseiten") : "noch leer"}</span></button>`;
+  }).join("");
+  stufenBox.addEventListener("click", e => { const b = e.target.closest(".stufe"); if (b) zeige(+b.dataset.stufe); });
+
+  const ausHash = parseInt((location.hash.match(/kr(\d+)/) || [])[1], 10);
+  const ersteMitInhalt = (H.jahrgangsstufen.find(j => anzahl(j) > 0) || H.jahrgangsstufen[0]).stufe;
+  zeige(H.jahrgangsstufen.some(j => j.stufe === ausHash) ? ausHash : ersteMitInhalt);
+})();
+</script>
+</body>
+</html>

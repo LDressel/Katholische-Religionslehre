@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wer macht was? – Ämter in der Kirche · Religion 9</title>
+<link rel="stylesheet" href="../../../assets/kr.css">
+<style>
+  .fortschritt { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
+  .balken { flex: 1; height: 12px; background: var(--hell-2); border-radius: 999px; overflow: hidden; }
+  .balken > div { height: 100%; width: 0; background: var(--gruen); transition: width .3s; }
+  .fortschritt span { font-weight: bold; color: var(--navy); font-size: .9rem; white-space: nowrap; }
+
+  .aemter { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .amt {
+    position: relative; text-align: left; border: 2px solid var(--linie); background: var(--weiss);
+    border-radius: var(--radius); padding: 14px 12px 12px; box-shadow: var(--schatten); min-height: 150px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .amt:hover { border-color: var(--orange); }
+  .amt.gelesen { border-color: var(--gruen); }
+  .amt.gelesen::after { content: "✓ gelesen"; position: absolute; top: 8px; right: 10px; font-size: .72rem; font-weight: bold; color: var(--gruen); }
+  .amt .nummer { width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: bold; font-size: .85rem; }
+  .amt .symbol { font-size: 2rem; line-height: 1.1; height: 40px; display: flex; align-items: center; }
+  .amt .symbol svg { width: 38px; height: 38px; }
+  .amt strong { color: var(--navy); font-size: 1.02rem; line-height: 1.25; }
+  .amt small { color: var(--mut); font-size: .82rem; line-height: 1.3; }
+  .amt.extra { background: var(--orange-hell); border-style: dashed; }
+
+  dialog {
+    border: 0; border-radius: 18px; padding: 0; width: min(620px, 94vw); max-height: 90vh;
+    box-shadow: 0 10px 40px rgba(0,0,0,.3);
+  }
+  dialog::backdrop { background: rgba(20, 40, 75, .55); }
+  .dlg-kopf { background: var(--navy); color: #fff; padding: 16px 20px; display: flex; align-items: center; gap: 12px; border-bottom: 5px solid var(--orange); }
+  .dlg-kopf .symbol { font-size: 2rem; }
+  .dlg-kopf .symbol svg { width: 40px; height: 40px; }
+  .dlg-kopf h2 { margin: 0; font-size: 1.35rem; flex: 1; line-height: 1.2; }
+  .dlg-kopf .kartennr { font-size: .78rem; color: var(--orange); font-weight: bold; display: block; }
+  .dlg-zu { background: transparent; color: #fff; border: 2px solid #fff; border-radius: 50%; width: 38px; height: 38px; font-size: 1.1rem; }
+  .dlg-inhalt { padding: 16px 20px 20px; overflow-y: auto; }
+  .dlg-inhalt .kurz { font-size: 1.02rem; margin: 0 0 10px; }
+  .dlg-inhalt h3 { color: var(--navy); font-size: 1rem; margin: 14px 0 6px; }
+  .dlg-inhalt ul { margin: 0; padding-left: 22px; }
+  .dlg-inhalt li { margin-bottom: 4px; }
+  .wo { margin-top: 12px; background: var(--hell); border-radius: 10px; padding: 10px 14px; }
+  .wo b { color: var(--navy); }
+  .zusatz { margin-top: 12px; background: var(--orange-hell); border-left: 6px solid var(--orange); border-radius: 10px; padding: 10px 14px; }
+  .notiz { margin-top: 10px; color: var(--mut); font-size: .88rem; }
+  .dlg-fuss { display: flex; justify-content: space-between; gap: 10px; padding: 0 20px 18px; }
+
+  /* Weihestufen */
+  .treppe { display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: 10px; margin: 10px 0 18px; }
+  .stufe-w {
+    border: 0; border-radius: 12px 12px 4px 4px; color: #fff; font-weight: bold; padding: 10px 8px;
+    display: flex; flex-direction: column; justify-content: flex-end; text-align: center; gap: 4px;
+  }
+  .stufe-w small { font-weight: normal; font-size: .78rem; opacity: .9; }
+  .stufe-w[aria-pressed="true"] { box-shadow: 0 0 0 4px var(--orange); }
+  .s0 { height: 90px; background: #6F7D96; }
+  .s1 { height: 140px; background: #3F5684; }
+  .s2 { height: 190px; background: #2A4170; }
+  .s3 { height: 240px; background: var(--navy); }
+  .weihe-text { min-height: 120px; }
+  .sakrament-band { text-align: center; font-weight: bold; color: var(--navy); background: var(--hell-2); border-radius: 8px; padding: 6px; margin-top: -8px; margin-left: calc(25% + 3px); }
+
+  /* Quiz */
+  .frage { padding: 16px 18px; margin-bottom: 12px; }
+  .frage h3 { margin: 0 0 10px; color: var(--navy); font-size: 1.02rem; }
+  .optionen { display: grid; gap: 8px; }
+  .option { text-align: left; border: 2px solid var(--linie); background: var(--weiss); border-radius: 10px; padding: 10px 12px; }
+  .option:hover:not([disabled]) { border-color: var(--navy); }
+  .option.richtig { background: var(--gruen-hell); border-color: var(--gruen); font-weight: bold; }
+  .option.falsch { background: var(--rot-hell); border-color: var(--rot); }
+  .option[disabled] { cursor: default; color: #111; }
+  .rueck { margin-top: 8px; font-size: .92rem; }
+  .rueck.ok { color: var(--gruen); } .rueck.no { color: var(--rot); }
+  .ergebnis { text-align: center; padding: 16px; font-weight: bold; color: var(--navy); }
+
+  /* Hilfe */
+  .hilfe { padding: 16px 18px; margin-bottom: 12px; }
+  .hilfe h3 { margin: 0 0 6px; color: var(--navy); }
+  .hilfe .verdeckt { margin-top: 10px; }
+  .hilfe .tipp { margin-top: 10px; background: var(--orange-hell); border-left: 6px solid var(--orange); border-radius: 10px; padding: 10px 14px; }
+  .hilfe .tipp ul { margin: 6px 0 0; padding-left: 22px; }
+
+  section[hidden] { display: none; }
+  @media (max-width: 860px) { .aemter { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .amt strong { overflow-wrap: anywhere; hyphens: auto; }
+  @media (max-width: 420px) { .treppe { gap: 6px; } .stufe-w { font-size: .85rem; } }
+</style>
+</head>
+<body>
+<header class="kopf">
+  <div class="kopf-innen">
+    <nav class="brotkrumen"><a href="../../../#kr9">← Religion · Jahrgangsstufe 9</a> · Sequenz 2: Kirche</nav>
+    <h1>Wer macht was? – Ämter in der Kirche</h1>
+    <p>Tippe auf ein Amt und lies, welche Aufgaben es hat. Damit löst du die Aufgaben 4, 5 und ★ auf deinem Arbeitsblatt.</p>
+  </div>
+</header>
+
+<main>
+  <div class="leitfrage"><b>Leitfrage:</b> Wer leitet die katholische Kirche – und wer ist für mich zuständig?</div>
+
+  <div class="reiter" role="tablist">
+    <button role="tab" data-tab="aemter" aria-selected="true">Ämter <span class="zahl">8</span></button>
+    <button role="tab" data-tab="weihe" aria-selected="false">Weihe &amp; Laien</button>
+    <button role="tab" data-tab="check" aria-selected="false">Check dich ★</button>
+    <button role="tab" data-tab="hilfe" aria-selected="false">Hilfekarten</button>
+  </div>
+
+  <!-- Ämter -->
+  <section id="tab-aemter">
+    <div class="fortschritt"><div class="balken"><div id="balken"></div></div><span id="zaehler">0 von 8 gelesen</span></div>
+    <div class="aemter" id="aemter"></div>
+  </section>
+
+  <!-- Weihe -->
+  <section id="tab-weihe" hidden>
+    <div class="info" style="margin-bottom:12px">Das <b>Weihesakrament</b> hat drei Stufen: <b>Diakon – Priester – Bischof</b>. Alle Getauften ohne Weihe heißen <b>Laien</b>. Tippe auf eine Stufe.</div>
+    <div class="treppe" id="treppe">
+      <button class="stufe-w s0" data-w="0" aria-pressed="false">Laien<small>alle Getauften</small></button>
+      <button class="stufe-w s1" data-w="1" aria-pressed="false">Diakon<small>1. Stufe</small></button>
+      <button class="stufe-w s2" data-w="2" aria-pressed="false">Priester<small>2. Stufe</small></button>
+      <button class="stufe-w s3" data-w="3" aria-pressed="false">Bischof<small>3. Stufe</small></button>
+    </div>
+    <div class="sakrament-band">Weihesakrament</div>
+    <div class="karte weihe-text" style="padding:16px 18px;margin-top:14px" id="weihe-text">
+      <p style="margin:0;color:var(--mut)">Tippe oben auf eine Stufe.</p>
+    </div>
+  </section>
+
+  <!-- Quiz -->
+  <section id="tab-check" hidden>
+    <div class="info" style="margin-bottom:12px">Fertig mit dem Arbeitsblatt? Teste dein Wissen – 6 Fragen. Du kannst so oft neu starten, wie du willst.</div>
+    <div id="quiz"></div>
+    <div class="karte ergebnis" id="ergebnis" hidden></div>
+  </section>
+
+  <!-- Hilfe -->
+  <section id="tab-hilfe" hidden>
+    <div class="info" style="margin-bottom:12px"><b>Erst selbst probieren!</b> Wenn du nicht weiterkommst, öffne die Hilfekarte zu deiner Aufgabe.</div>
+    <div id="hilfen"></div>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-titel">
+  <div class="dlg-kopf">
+    <span class="symbol" id="dlg-symbol"></span>
+    <h2 id="dlg-titel"><span class="kartennr" id="dlg-nr"></span><span id="dlg-name"></span></h2>
+    <button class="dlg-zu" id="dlg-zu" aria-label="Schließen">✕</button>
+  </div>
+  <div class="dlg-inhalt" id="dlg-inhalt"></div>
+  <div class="dlg-fuss">
+    <button class="knopf hell" id="dlg-zurueck">← vorheriges</button>
+    <button class="knopf" id="dlg-weiter">nächstes →</button>
+  </div>
+</dialog>
+
+<footer class="fuss">Religion 9 · Sequenz 2 Kirche · Stunde 1 · <a href="../../../">alle Lernseiten</a></footer>
+
+<script>
+(function () {
+  const MITRA = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 34 L8 16 Q8 9 14 5 L20 11 L26 5 Q32 9 32 16 L32 34 Z" fill="#F2A541" stroke="#14284B" stroke-width="2"/><path d="M20 12 V33 M14 22 H26" stroke="#14284B" stroke-width="2"/></svg>';
+  const MITRA_K = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M11 34 L11 19 Q11 13 16 10 L20 14 L24 10 Q29 13 29 19 L29 34 Z" fill="#EAF1FA" stroke="#14284B" stroke-width="2"/><path d="M20 15 V33" stroke="#14284B" stroke-width="2"/><circle cx="31" cy="11" r="5" fill="#F2A541" stroke="#14284B" stroke-width="1.5"/><path d="M29 11 h4 M31 9 v4" stroke="#14284B" stroke-width="1.5"/></svg>';
+
+  // Inhalte = frühere Ämterkarten (Karte 1–8)
+  const AEMTER = [
+    { name: "Papst", sym: "🗝️", teaser: "Oberhaupt der katholischen Kirche",
+      kurz: "Oberhaupt der katholischen Kirche · Bischof von Rom · <b>Nachfolger des Apostels Petrus</b>",
+      aufgaben: ["leitet die Weltkirche", "entscheidet in wichtigen Glaubensfragen", "ernennt die Bischöfe"],
+      wo: "weltweit – Sitz im Vatikan (Rom). Die <b>Kurie</b> ist seine Verwaltung.",
+      notiz: "Aktuell: Papst Leo XIV. · Die Schlüssel sind das Zeichen des Petrus (Mt 16,19)." },
+    { name: "Kardinal", sym: "🔴", teaser: "berät den Papst, trägt Rot",
+      kurz: "Ehrentitel für wichtige Bischöfe · trägt <b>Rot</b>",
+      aufgaben: ["berät den Papst", "wählt im <b>Konklave</b> den neuen Papst"],
+      wo: "weltweit, oft leitet er auch ein großes Bistum",
+      zusatz: "<b>Konklave:</b> geheime Wahl in Rom. Die Stimmzettel werden verbrannt: <b>schwarzer Rauch</b> = noch kein Papst, <b>weißer Rauch</b> = neuer Papst gewählt (mit zwei Dritteln der Stimmen)." },
+    { name: "Bischof", sym: MITRA, teaser: "leitet ein Bistum",
+      kurz: "<b>Nachfolger der Apostel</b> · Zeichen: Mitra und Bischofsstab",
+      aufgaben: ["leitet ein Bistum (Diözese)", "weiht Priester und Diakone", "spendet die Firmung, ernennt die Pfarrer"],
+      wo: "im Bistum – Verwaltung: Ordinariat",
+      zusatz: "Leitet er ein großes Bistum, heißt er <b>Erzbischof</b>." },
+    { name: "Weihbischof", sym: MITRA_K, teaser: "hilft dem Bischof",
+      kurz: "ist zum Bischof geweiht, leitet aber <b>kein eigenes Bistum</b>",
+      aufgaben: ["hilft dem Bischof", "spendet die Firmung", "vertritt den Bischof, oft in einer Region des Bistums"],
+      wo: "im Bistum" },
+    { name: "Pfarrer", sym: "⛪", teaser: "leitet eine Pfarrei",
+      kurz: "ist ein <b>Priester</b>, der eine Pfarrei leitet. Nicht jeder Priester ist Pfarrer (z. B. Kaplan).",
+      aufgaben: ["feiert die Eucharistie (Messe)", "spendet Sakramente: Taufe, Beichte, Krankensalbung …", "predigt, begleitet Menschen (Seelsorge)"],
+      wo: "Pfarrei bzw. Pfarrverband",
+      notiz: "Priester leben ehelos (Zölibat)." },
+    { name: "Diakon", sym: "🤲", teaser: "„Diakon“ heißt Diener",
+      kurz: "geweiht – „Diakon“ heißt <b>Diener</b>",
+      aufgaben: ["tauft und predigt", "leitet Trauungen und Beerdigungen", "kümmert sich besonders um Arme und Kranke"],
+      wo: "Pfarrei",
+      zusatz: "Er feiert <b>keine</b> Messe und hört keine Beichte.",
+      notiz: "Ständige Diakone dürfen verheiratet sein." },
+    { name: "Pastoral-/Gemeindereferent/in", sym: "📖", teaser: "Laien mit Studium",
+      kurz: "<b>Laien</b>: nicht geweiht, Frauen und Männer mit Studium (Theologie bzw. Religionspädagogik)",
+      aufgaben: ["Seelsorge, Religionsunterricht", "Vorbereitung auf Erstkommunion und Firmung", "Jugendarbeit, Wortgottesfeiern"],
+      wo: "Pfarrei bzw. Pfarrverband" },
+    { name: "Gut zu wissen: Weihe und Laien", sym: "👥", teaser: "Wer ist geweiht – und wer nicht?", extra: true,
+      kurz: "Das Weihesakrament hat drei Stufen: <b>Diakon – Priester – Bischof</b>.",
+      aufgaben: ["Alle Getauften ohne Weihe heißen <b>Laien</b> – auch du!", "Laien arbeiten in der Kirche mit, z. B. im Pfarrgemeinderat, als Lektorin, Ministrant oder in der Pfarrverwaltung."],
+      wo: null }
+  ];
+
+  // ---------- Speicher (freiwillig, nur auf diesem Gerät) ----------
+  const KEY = "kr9-s2-kirchenaemter-gelesen";
+  let gelesen = new Set();
+  try { gelesen = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
+  const speichern = () => { try { localStorage.setItem(KEY, JSON.stringify([...gelesen])); } catch (e) {} };
+
+  // ---------- Ämter ----------
+  const box = document.getElementById("aemter");
+  box.innerHTML = AEMTER.map((a, i) => `
+    <button class="amt ${a.extra ? "extra" : ""}" data-i="${i}">
+      <span class="nummer">${i + 1}</span>
+      <span class="symbol">${a.sym}</span>
+      <strong>${a.name}</strong><small>${a.teaser}</small>
+    </button>`).join("");
+  function fortschritt() {
+    box.querySelectorAll(".amt").forEach(b => b.classList.toggle("gelesen", gelesen.has(+b.dataset.i)));
+    document.getElementById("balken").style.width = (gelesen.size / AEMTER.length * 100) + "%";
+    document.getElementById("zaehler").textContent = `${gelesen.size} von ${AEMTER.length} gelesen` + (gelesen.size === AEMTER.length ? " 🎉" : "");
+  }
+  const dlg = document.getElementById("dlg"); let akt = 0;
+  function oeffne(i) {
+    akt = i; const a = AEMTER[i];
+    document.getElementById("dlg-symbol").innerHTML = a.sym;
+    document.getElementById("dlg-nr").textContent = "Karte " + (i + 1);
+    document.getElementById("dlg-name").textContent = a.name;
+    document.getElementById("dlg-inhalt").innerHTML =
+      `<p class="kurz">${a.kurz}</p>
+       <h3>${a.extra ? "Das heißt:" : "Aufgaben"}</h3><ul>${a.aufgaben.map(x => `<li>${x}</li>`).join("")}</ul>
+       ${a.wo ? `<div class="wo"><b>Wo?</b> ${a.wo}</div>` : ""}
+       ${a.zusatz ? `<div class="zusatz">${a.zusatz}</div>` : ""}
+       ${a.notiz ? `<p class="notiz">${a.notiz}</p>` : ""}`;
+    document.getElementById("dlg-zurueck").disabled = i === 0;
+    document.getElementById("dlg-weiter").textContent = i === AEMTER.length - 1 ? "fertig ✓" : "nächstes →";
+    gelesen.add(i); speichern(); fortschritt();
+    if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", ""); }
+    document.getElementById("dlg-inhalt").scrollTop = 0;
+  }
+  const schliessen = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+  box.addEventListener("click", e => { const b = e.target.closest(".amt"); if (b) oeffne(+b.dataset.i); });
+  document.getElementById("dlg-zu").onclick = schliessen;
+  document.getElementById("dlg-zurueck").onclick = () => akt > 0 && oeffne(akt - 1);
+  document.getElementById("dlg-weiter").onclick = () => akt < AEMTER.length - 1 ? oeffne(akt + 1) : schliessen();
+  dlg.addEventListener("click", e => { if (e.target === dlg) schliessen(); });
+  fortschritt();
+
+  // ---------- Weihestufen ----------
+  const WEIHE = [
+    ["Laien", "Alle Getauften, die <b>nicht geweiht</b> sind – auch du. Laien arbeiten in der Kirche mit: im Pfarrgemeinderat, als Lektorin oder Ministrant, in der Pfarrverwaltung. Pastoral- und Gemeindereferentinnen und -referenten sind Laien mit Studium."],
+    ["Diakon", "1. Stufe der Weihe. „Diakon“ heißt <b>Diener</b>. Er tauft, predigt, leitet Trauungen und Beerdigungen und kümmert sich um Arme und Kranke. Ständige Diakone dürfen verheiratet sein."],
+    ["Priester", "2. Stufe der Weihe. Der Priester feiert die <b>Eucharistie</b> und spendet Sakramente wie Taufe, Beichte und Krankensalbung. Leitet ein Priester eine Pfarrei, ist er <b>Pfarrer</b>."],
+    ["Bischof", "3. Stufe der Weihe. Der Bischof ist <b>Nachfolger der Apostel</b>. Er leitet ein Bistum, weiht Priester und Diakone und spendet die Firmung. Auch der Papst ist Bischof – der Bischof von Rom."]
+  ];
+  const treppe = document.getElementById("treppe");
+  treppe.addEventListener("click", e => {
+    const b = e.target.closest(".stufe-w"); if (!b) return; const w = WEIHE[+b.dataset.w];
+    treppe.querySelectorAll(".stufe-w").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    document.getElementById("weihe-text").innerHTML = `<h3 style="margin:0 0 6px;color:var(--navy)">${w[0]}</h3><p style="margin:0">${w[1]}</p>`;
+  });
+
+  // ---------- Check dich ----------
+  const FRAGEN = [
+    ["Wer gehört <b>nicht</b> zum Weihesakrament?", ["Diakon", "Gemeindereferentin", "Bischof"], 1, "Gemeindereferentinnen sind Laien – nicht geweiht."],
+    ["Was bedeutet das Wort „Diakon“?", ["Fels", "Hirte", "Diener"], 2, "„Diakon“ heißt Diener."],
+    ["Wer darf die Messe (Eucharistie) feiern?", ["der Pfarrer", "der Diakon", "der Pastoralreferent"], 0, "Nur Priester feiern die Eucharistie – der Pfarrer ist ein Priester."],
+    ["Wo hat der Papst seinen Sitz?", ["in Jerusalem", "im Vatikan (Rom)", "in München"], 1, "Der Papst ist Bischof von Rom, sein Sitz ist der Vatikan."],
+    ["Wie heißt ein Bischof, der ein großes Bistum leitet?", ["Erzbischof", "Dekan", "Weihbischof"], 0, "Leitet er ein großes Bistum, heißt er Erzbischof."],
+    ["Wer gehört zu den Laien?", ["der Weihbischof", "die Ministrantin", "der Diakon"], 1, "Alle Getauften ohne Weihe sind Laien – z. B. Ministrantinnen."]
+  ];
+  const quiz = document.getElementById("quiz"); let punkte = 0, beantwortet = 0;
+  function quizStart() {
+    punkte = 0; beantwortet = 0; document.getElementById("ergebnis").hidden = true;
+    quiz.innerHTML = FRAGEN.map((f, i) => `
+      <div class="karte frage" data-f="${i}"><h3>${i + 1}. ${f[0]}</h3>
+        <div class="optionen">${f[1].map((o, j) => `<button class="option" data-j="${j}">${o}</button>`).join("")}</div>
+        <div class="rueck" aria-live="polite"></div></div>`).join("");
+  }
+  quiz.addEventListener("click", e => {
+    const o = e.target.closest(".option"); if (!o || o.disabled) return;
+    const fr = o.closest(".frage"); const f = FRAGEN[+fr.dataset.f]; const j = +o.dataset.j; const ok = j === f[2];
+    fr.querySelectorAll(".option").forEach((b, k) => { b.disabled = true; if (k === f[2]) b.classList.add("richtig"); });
+    if (!ok) o.classList.add("falsch");
+    const r = fr.querySelector(".rueck"); r.className = "rueck " + (ok ? "ok" : "no"); r.innerHTML = (ok ? "✓ Richtig! " : "✗ Leider falsch. ") + f[3];
+    if (ok) punkte++; beantwortet++;
+    if (beantwortet === FRAGEN.length) {
+      const e2 = document.getElementById("ergebnis"); e2.hidden = false;
+      e2.innerHTML = `Du hast <span style="color:var(--gruen)">${punkte} von ${FRAGEN.length}</span> Fragen richtig. ${punkte === FRAGEN.length ? "Stark! 🎉" : "Schau dir die Karten noch einmal an."}<br><button class="knopf orange" style="margin-top:10px" id="neu">Noch einmal</button>`;
+      document.getElementById("neu").onclick = () => { quizStart(); quiz.scrollIntoView({ behavior: "smooth" }); };
+    }
+  });
+  quizStart();
+
+  // ---------- Hilfekarten ----------
+  const HILFEN = [
+    ["Aufgabe 1 · Pyramide", "Die Pyramide geht von <b>klein (unten)</b> nach <b>groß (oben)</b>.<ul><li>Pfarrei → der Pfarrer</li><li>Dekanat → der Dekan</li><li>Bistum → der Bischof</li><li>Bischofskonferenz → ihr Vorsitzender</li><li>Weltkirche → der Papst</li></ul><p style=\"margin:8px 0 0\">Unser Ort: Indersdorf liegt im Landkreis <b>Dachau</b>, das Bistum heißt wie zwei Städte.</p>"],
+    ["Aufgabe 3 · Mt 16,18", "<ul><li>Was heißt der Name <b>„Petrus“</b> auf Deutsch? (Lies den Vers genau.)</li><li>Was baut Jesus auf diesen Felsen?</li><li>Petrus ist in <b>Rom</b> gestorben. Der Papst ist Bischof von <b>Rom</b> …</li></ul><p style=\"margin:8px 0 0\">Satzanfang: <i>„Jesus nennt Simon … Deshalb …“</i></p>"],
+    ["Aufgabe 4 · Tabelle", "<ul><li>Öffne die Karten <b>1 bis 7</b> nacheinander.</li><li>Die <b>Aufgaben</b> stehen in der Liste – schreibe 2 bis 3 Stichworte ab.</li><li>Den <b>Wirkungsbereich</b> findest du im blauen Kasten „<b>Wo?</b>“.</li></ul>"],
+    ["Aufgabe 5 · Wer bin ich?", "Achte auf Signalwörter:<ul><li><b>Konklave, Rot</b> → Karte 2</li><li><b>Firmung, vertritt den Bischof</b> → Karte 4</li><li><b>Eucharistie, leitet die Pfarrei</b> → Karte 5</li><li><b>verheiratet, taufen</b> → Karte 6</li><li><b>nicht geweiht, Studium</b> → Karte 7</li></ul>"],
+    ["★ Weißer Rauch", "Öffne die Karte <b>2 (Kardinal)</b> und lies den orangen Kasten zum <b>Konklave</b>."]
+  ];
+  document.getElementById("hilfen").innerHTML = HILFEN.map((h, i) => `
+    <div class="karte hilfe" id="hilfe-${i}"><h3>Hilfekarte · ${h[0]}</h3>
+      <button class="knopf hell verdeckt" data-h="${i}">Hilfe anzeigen</button></div>`).join("");
+  document.getElementById("hilfen").addEventListener("click", e => {
+    const b = e.target.closest(".verdeckt"); if (!b) return;
+    const d = document.createElement("div"); d.className = "tipp"; d.innerHTML = HILFEN[+b.dataset.h][1]; b.replaceWith(d);
+  });
+
+  // ---------- Reiter + Adresse (#aemter, #weihe, #check, #hilfe) ----------
+  const tabs = document.querySelectorAll(".reiter button");
+  function zeigeTab(name, push) {
+    if (!document.getElementById("tab-" + name)) name = "aemter";
+    tabs.forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
+    document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== "tab-" + name);
+    if (push) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+  }
+  tabs.forEach(t => t.addEventListener("click", () => zeigeTab(t.dataset.tab, true)));
+  window.addEventListener("hashchange", () => zeigeTab(location.hash.slice(1)));
+  zeigeTab(location.hash.slice(1) || "aemter");
+})();
+</script>
+</body>
+</html>
