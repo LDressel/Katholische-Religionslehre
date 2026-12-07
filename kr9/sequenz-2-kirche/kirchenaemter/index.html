@@ -143,7 +143,7 @@
 
   <!-- Exit -->
   <section id="tab-exit" hidden>
-    <div class="info" style="margin-bottom:12px"><b>Exit-Ticket: Wer bin ich?</b> Lies den Hinweis und tippe auf das passende Amt. Falsch? Dann kommt der nächste Hinweis.
+    <div class="info" style="margin-bottom:12px"><b>Exit-Ticket: Wer bin ich?</b> Jeder Hinweis passt nur zu <b>einem</b> Amt – der erste ist der schwerste. Tippe auf das passende Amt. Falsch? Dann kommt der nächste, leichtere Hinweis.
       Richtig nach Hinweis 1 = <b>3 Punkte</b>, nach Hinweis 2 = <b>2 Punkte</b>, nach Hinweis 3 = <b>1 Punkt</b>.</div>
     <div class="karte spiel" id="spiel"></div>
   </section>
@@ -277,15 +277,15 @@
   });
 
   // ---------- Exit-Ticket: Wer bin ich? ----------
-  const WAHL = ["Papst", "Kardinal", "Bischof", "Weihbischof", "Pfarrer", "Diakon", "Gemeindereferent/in"];
+  const WAHL = ["Papst", "Kardinal", "Bischof", "Weihbischof", "Pfarrer", "Diakon", "Pastoral-/Gemeindereferent/in"];
   const RAETSEL = [
-    [["Ich bin Nachfolger der Apostel.", "Ich weihe Priester und Diakone.", "Ich leite ein ganzes Bistum."], "Bischof"],
-    [["Ich bin geweiht, aber ich feiere keine Messe.", "Ich taufe, predige und leite Beerdigungen.", "Mein Name heißt „Diener“ – und ich darf verheiratet sein."], "Diakon"],
-    [["Ich bin meistens auch Bischof.", "Ich berate den Papst.", "Ich trage Rot und wähle im Konklave den Papst."], "Kardinal"],
-    [["Ich bin Priester.", "Ich spende Sakramente wie Taufe und Beichte.", "Ich leite eine Pfarrei und feiere jeden Sonntag die Eucharistie."], "Pfarrer"],
-    [["Ich arbeite in der Pfarrei.", "Ich bin nicht geweiht, habe aber Religionspädagogik studiert.", "Ich bereite Kinder auf die Erstkommunion vor."], "Gemeindereferent/in"],
-    [["Ich bin zum Bischof geweiht.", "Ich spende in deinem Bistum oft die Firmung.", "Ich vertrete den Bischof – aber ich leite kein eigenes Bistum."], "Weihbischof"],
-    [["Ich bin auch Bischof – von einer besonderen Stadt.", "Ich ernenne die Bischöfe.", "Ich leite die Weltkirche als Nachfolger des Petrus."], "Papst"]
+    [["Meine Verwaltung heißt Kurie.", "Ich ernenne die Bischöfe.", "Ich leite die Weltkirche und habe meinen Sitz im Vatikan."], "Papst"],
+    [["Ich berate den Papst.", "Meine Kleidung ist rot.", "Ich wähle im Konklave den neuen Papst."], "Kardinal"],
+    [["Meine Verwaltung heißt Ordinariat.", "Ich ernenne die Pfarrer.", "Ich leite ein Bistum und weihe Priester und Diakone."], "Bischof"],
+    [["Ich bin oft für eine Region des Bistums zuständig.", "Ich bin zum Bischof geweiht, leite aber kein eigenes Bistum.", "Ich helfe dem Bischof und vertrete ihn."], "Weihbischof"],
+    [["Ich höre die Beichte und spende die Krankensalbung.", "Ich bin Priester – aber nicht jeder Priester hat mein Amt.", "Ich leite eine Pfarrei."], "Pfarrer"],
+    [["Mein Name bedeutet „Diener“.", "Ich bin geweiht und darf trotzdem verheiratet sein.", "Ich taufe und leite Beerdigungen, aber ich feiere keine Messe."], "Diakon"],
+    [["Ich habe Theologie oder Religionspädagogik studiert.", "Ich bin nicht geweiht – ich bin Laie.", "Mich gibt es als Frau und als Mann. Ich arbeite in der Seelsorge der Pfarrei."], "Pastoral-/Gemeindereferent/in"]
   ];
   const MAX = RAETSEL.length * 3;
   const spiel = document.getElementById("spiel");
@@ -296,7 +296,7 @@
     stufe = 0; gesperrt = false; const r = reihe[runde];
     spiel.innerHTML = `<div class="spiel-kopf"><span>Rätsel ${runde + 1} von ${reihe.length}</span><span class="punkte">${summe} Punkte</span></div>
       <div class="hinweise" id="hinweise"></div>
-      <div class="wahl">${WAHL.map(w => `<button data-w="${w}">${w}</button>`).join("")}</div>
+      <div class="wahl">${WAHL.map(w => `<button data-w="${w}">${w.replace("-/", "-/<wbr>")}</button>`).join("")}</div>
       <div class="meldung" id="meldung" aria-live="polite"></div>`;
     hinweis();
   }
